@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Social Downloader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;}
+:root{
+  --bg:#07080f;--bg2:#0d0e1a;--bg3:#131526;--bg4:#191c2e;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.12);
+  --tx:#e8eaf6;--tx2:rgba(232,234,246,.6);--tx3:rgba(232,234,246,.3);
+  --ok:#00e5a0;--er:#ff4d6d;--warn:#ffb700;
+  --r:10px;--r2:7px;
+  --ac:#4f8ef7;--ac-glow:rgba(79,142,247,.22);--ac-dim:rgba(79,142,247,.12);
+}
+
+/* Platform accent overrides per tab */
+.plat-fb  {--ac:#1877f2;--ac-glow:rgba(24,119,242,.25);--ac-dim:rgba(24,119,242,.12);}
+.plat-ig  {--ac:#e1306c;--ac-glow:rgba(225,48,108,.25);--ac-dim:rgba(225,48,108,.12);}
+.plat-yt  {--ac:#ff0000;--ac-glow:rgba(255,0,0,.22);--ac-dim:rgba(255,0,0,.1);}
+.plat-th  {--ac:#7d55c7;--ac-glow:rgba(125,85,199,.25);--ac-dim:rgba(125,85,199,.12);}
+.plat-tw  {--ac:#1d9bf0;--ac-glow:rgba(29,155,240,.25);--ac-dim:rgba(29,155,240,.12);}
+
+body{background:var(--bg);color:var(--tx);font-family:'Space Grotesk',system-ui,sans-serif;display:flex;flex-direction:column;height:100%;}
+
+/* ── Header ── */
+.hdr{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;
+  background:linear-gradient(135deg,#0d0e1c,#07080f);
+  border-bottom:1px solid var(--bd);
+  flex-shrink:0;position:relative;
+}
+.hdr-icon{
+  width:30px;height:30px;
+  background:var(--ac-dim);border:1px solid rgba(79,142,247,.35);
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 14px var(--ac-glow);transition:all .25s;
+}
+.hdr-icon svg{width:16px;height:16px;fill:var(--ac);}
+.hdr-info{flex:1;}
+.hdr-title{font-size:13px;font-weight:800;letter-spacing:-.01em;}
+.hdr-sub{font-size:9px;color:var(--tx3);margin-top:1px;letter-spacing:.04em;text-transform:uppercase;}
+.key-btn{
+  width:26px;height:26px;border:1px solid var(--bd2);background:var(--bg3);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:12px;transition:all .18s;flex-shrink:0;
+  color:var(--tx2);
+}
+.key-btn:hover{border-color:var(--ac);background:var(--ac-dim);color:var(--ac);}
+
+/* ── Platform Tabs ── */
+.plat-tabs{
+  display:none;
+}
+
+/* ── Platform Grid (Social unified) ── */
+.platform-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  padding:14px;
+  overflow:auto;
+  flex-shrink:0;
+}
+.platform-card{
+  min-height:90px;
+  border-radius:12px;
+  background:var(--bg3);
+  border:1px solid var(--bd);
+  color:var(--tx);
+  font-weight:700;
+  font-size:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:12px 8px;
+  cursor:pointer;
+  transition:all .18s;
+  gap:9px;
+  letter-spacing:.01em;
+}
+.platform-card:hover{
+  background:var(--bg4);
+  border-color:var(--ac);
+  transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(0,0,0,.35);
+}
+.platform-card.active{border-color:var(--ac);box-shadow:0 0 12px var(--ac-glow);}
+.platform-card .pc-icon{
+  width:40px;height:40px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:10px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.08);
+  flex-shrink:0;
+  transition:all .18s;
+}
+.platform-card:hover .pc-icon{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);}
+.platform-card span:last-child{font-size:11px;color:var(--tx2);font-weight:600;}
+
+
+.plat-tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;padding:8px 4px;border:none;background:transparent;
+  color:var(--tx3);font-size:8.5px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;cursor:pointer;transition:all .18s;min-width:0;
+  border-bottom:2px solid transparent;position:relative;
+}
+.plat-tab svg{width:16px;height:16px;opacity:.45;transition:all .18s;}
+.plat-tab.active{color:var(--ac);border-bottom-color:var(--ac);}
+.plat-tab.active svg{opacity:1;}
+.plat-tab.active::before{
+  content:'';position:absolute;bottom:0;left:15%;right:15%;height:2px;
+  background:var(--ac);border-radius:2px 2px 0 0;
+  box-shadow:0 0 8px var(--ac-glow);
+}
+
+/* ── Tab Content Panels ── */
+.plat-panel{display:none;flex:1;overflow-y:auto;flex-direction:column;}
+.plat-panel.active{display:flex;}
+.plat-panel::-webkit-scrollbar{width:3px;}
+.plat-panel::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px;}
+
+/* ── Input Section ── */
+.inp-section{padding:12px 14px;border-bottom:1px solid var(--bd);flex-shrink:0;}
+.inp-label{
+  font-size:9px;font-weight:700;color:var(--ac);
+  text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;
+  display:flex;align-items:center;gap:5px;
+}
+.inp-label::before{content:'';width:3px;height:10px;background:var(--ac);border-radius:2px;}
+.inp-row{display:flex;gap:6px;}
+.url-inp{
+  flex:1;background:var(--bg3);border:1.5px solid var(--bd2);border-radius:var(--r2);
+  color:var(--tx);font-size:12px;padding:8px 11px;outline:none;
+  font-family:inherit;transition:border-color .18s,box-shadow .18s;
+}
+.url-inp:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac-dim);}
+.url-inp::placeholder{color:var(--tx3);}
+.btn-paste{
+  background:var(--bg4);border:1px solid var(--bd2);color:var(--tx2);
+  border-radius:var(--r2);padding:8px 10px;font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .18s;white-space:nowrap;flex-shrink:0;
+}
+.btn-paste:hover{border-color:var(--ac);color:var(--ac);}
+.btn-go{
+  width:100%;margin-top:8px;
+  background:linear-gradient(135deg,var(--ac),color-mix(in srgb,var(--ac) 70%,white));
+  color:#fff;border:none;border-radius:var(--r2);padding:10px 14px;
+  font-size:12px;font-weight:800;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 4px 14px var(--ac-glow);font-family:inherit;letter-spacing:.02em;
+}
+.btn-go:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px var(--ac-glow);}
+.btn-go:disabled{opacity:.45;cursor:not-allowed;transform:none;}
+
+/* ── Status / Result ── */
+.result-area{padding:12px 14px;display:flex;flex-direction:column;gap:10px;}
+
+.status-box{
+  border-radius:var(--r);padding:10px 13px;
+  font-size:11px;font-weight:600;display:none;align-items:center;gap:8px;
+}
+.status-box.active{display:flex;}
+.status-box.loading{background:var(--bg3);border:1px solid var(--bd2);color:var(--tx2);}
+.status-box.ok{background:rgba(0,229,160,.07);border:1px solid var(--ok);color:var(--ok);}
+.status-box.err{background:rgba(255,77,109,.07);border:1px solid var(--er);color:var(--er);}
+.spin{width:13px;height:13px;border:2px solid var(--bd2);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0;}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+
+/* ── Instagram Preview Enhancements ── */
+.ig-preview-wrap{position:relative;overflow:hidden;}
+.ig-preview-img{cursor:zoom-in;transition:transform .2s;}
+.ig-preview-img:hover{transform:scale(1.02);}
+.ig-carousel-banner{
+  border:2px dashed var(--ac) !important;
+  background:var(--ac-dim,rgba(77,166,255,0.08)) !important;
+  margin-bottom:8px;
+}
+.ig-carousel-banner .media-body{padding:12px;}
+
+/* ── Media Result Cards ── */
+.media-card{
+  background:var(--bg2);border:1px solid var(--bd2);border-radius:var(--r);
+  overflow:hidden;transition:border-color .18s;
+}
+.media-card:hover{border-color:var(--ac);}
+.media-thumb{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--bg3);}
+.media-thumb.sq{aspect-ratio:1/1;}
+.media-body{padding:10px 12px;}
+.media-title{font-size:11px;font-weight:600;margin-bottom:4px;line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.media-meta{font-size:10px;color:var(--tx3);margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;}
+.media-meta span{display:flex;align-items:center;gap:3px;}
+.dl-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.dl-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:7px 12px;border-radius:6px;border:none;
+  font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+  transition:all .18s;
+}
+.dl-btn-primary{background:var(--ac);color:#fff;box-shadow:0 2px 8px var(--ac-glow);}
+.dl-btn-primary:hover{filter:brightness(1.1);}
+.dl-btn-secondary{background:var(--bg3);border:1px solid var(--bd2);color:var(--tx2);}
+.dl-btn-secondary:hover{border-color:var(--ac);color:var(--ac);}
+.quality-badge{
+  display:inline-block;background:var(--ac-dim);color:var(--ac);
+  font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;
+  letter-spacing:.05em;text-transform:uppercase;
+}
+
+/* ── Twitter/X panel special ── */
+.tw-open-btn{
+  width:100%;background:linear-gradient(135deg,#1d9bf0,#0d77c0);
+  color:#fff;border:none;border-radius:var(--r);padding:14px;
+  font-size:13px;font-weight:800;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 18px rgba(29,155,240,.3);font-family:inherit;
+  margin:14px;
+}
+.tw-open-btn:hover{transform:translateY(-2px);box-shadow:0 7px 24px rgba(29,155,240,.4);}
+.tw-features{margin:0 14px;display:flex;flex-direction:column;gap:8px;}
+.tw-feat{
+  display:flex;align-items:center;gap:10px;
+  background:var(--bg2);border:1px solid var(--bd);
+  border-radius:var(--r2);padding:10px 12px;
+}
+.tw-feat-icon{
+  width:28px;height:28px;border-radius:7px;
+  background:rgba(29,155,240,.1);border:1px solid rgba(29,155,240,.2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.tw-feat-icon svg{width:14px;height:14px;fill:#1d9bf0;}
+.tw-feat-text strong{font-size:11px;font-weight:700;display:block;margin-bottom:1px;}
+.tw-feat-text span{font-size:10px;color:var(--tx3);}
+
+/* ── API Key Overlay ── */
+.key-overlay{
+  position:fixed;inset:0;background:rgba(7,8,15,.9);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;z-index:999;padding:20px;
+}
+.key-overlay.open{display:flex;}
+.key-modal{
+  background:var(--bg2);border:1px solid var(--bd2);border-radius:14px;
+  padding:20px;width:100%;max-width:340px;max-height:90vh;overflow-y:auto;
+}
+.key-modal h3{font-size:14px;font-weight:800;margin-bottom:4px;}
+.key-modal p{font-size:11px;color:var(--tx3);margin-bottom:14px;line-height:1.5;}
+.key-inp{
+  width:100%;background:var(--bg3);border:1.5px solid var(--bd2);border-radius:var(--r2);
+  color:var(--tx);font-size:11px;padding:9px 12px;outline:none;font-family:monospace;
+  margin-bottom:10px;transition:border-color .18s;
+}
+.key-inp:focus{border-color:var(--ac);}
+.key-actions{display:flex;gap:8px;}
+.key-save{
+  flex:1;background:var(--ac);color:#fff;border:none;border-radius:var(--r2);
+  padding:9px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;
+}
+.key-cancel{
+  background:var(--bg3);border:1px solid var(--bd2);color:var(--tx2);
+  border-radius:var(--r2);padding:9px 14px;font-size:12px;font-weight:700;
+  cursor:pointer;font-family:inherit;
+}
+.key-current{
+  font-size:10px;color:var(--tx3);text-align:center;margin-top:8px;
+  font-family:monospace;
+}
+
+/* ── API Links Section in Settings Modal ── */
+.api-links-section{
+  margin-top:14px;
+  border-top:1px solid var(--br);
+  padding-top:12px;
+}
+.api-links-title{
+  font-size:10px;
+  font-weight:700;
+  color:var(--tx2);
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  margin-bottom:8px;
+}
+.api-links-list{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.api-link-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:var(--bg2);
+  border-radius:7px;
+  padding:6px 9px;
+  text-decoration:none;
+  border:1px solid var(--br);
+  transition:border-color .15s, background .15s;
+}
+.api-link-item:hover{
+  border-color:var(--ac);
+  background:var(--bg3);
+}
+.api-link-dot{
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--ac);
+  flex-shrink:0;
+}
+.api-link-info{
+  flex:1;
+  min-width:0;
+}
+.api-link-name{
+  font-size:10px;
+  font-weight:600;
+  color:var(--tx);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.api-link-desc{
+  font-size:9px;
+  color:var(--tx3);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.api-link-arrow{
+  font-size:10px;
+  color:var(--tx3);
+  flex-shrink:0;
+}
+
+/* ── Back Bar ── */
+.back-bar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #0d0e1c, #07080f);
+  border-bottom: 1px solid var(--bd);
+  flex-shrink: 0;
+}
+.back-bar.visible { display: flex; }
+.back-bar-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid var(--bd2);
+  border-radius: 8px;
+  color: var(--tx2);
+  font-size: 11px; font-weight: 700;
+  cursor: pointer;
+  transition: all .18s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+.back-bar-btn:hover {
+  background: var(--ac-dim);
+  border-color: var(--ac);
+  color: var(--ac);
+  box-shadow: 0 0 10px var(--ac-glow);
+}
+.back-bar-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+.back-bar-plat {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 700; color: var(--tx);
+}
+.back-bar-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--ac);
+  box-shadow: 0 0 7px var(--ac-glow);
+  flex-shrink: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr" id="mainHdr">
+  <div class="hdr-icon">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+  </div>
+  <div class="hdr-info">
+    <div class="hdr-title">Social Downloader</div>
+    <div class="hdr-sub">FB · IG · YT · Threads · X · TikTok · Douyin · SCloud</div>
+  </div>
+  <button class="key-btn" id="keyBtn" title="Cài đặt RapidAPI Key">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+</div>
+
+<!-- Platform Tabs -->
+<div class="back-bar" id="gridBackBar">
+  <button class="back-bar-btn" id="gridBackBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </svg>
+    Quay lại
+  </button>
+  <div class="back-bar-plat" id="backBarPlat">
+    <div class="back-bar-dot"></div>
+    <span id="backBarName"></span>
+  </div>
+</div>
+
+<div class="platform-grid" id="platformGrid">
+  <!-- Facebook -->
+  <button class="platform-card" data-plat="fb">
+    <span class="pc-icon" style="color:#1877f2;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </span>
+    <span>Facebook</span>
+  </button>
+  <!-- Instagram -->
+  <button class="platform-card" data-plat="ig">
+    <span class="pc-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ig1" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="5%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient>
+        </defs>
+        <rect x="2" y="2" width="20" height="20" rx="5" fill="url(#ig1)"/>
+        <circle cx="12" cy="12" r="4.5" stroke="white" stroke-width="1.7" fill="none"/>
+        <circle cx="17.2" cy="6.8" r="1.2" fill="white"/>
+      </svg>
+    </span>
+    <span>Instagram</span>
+  </button>
+  <!-- TikTok -->
+  <button class="platform-card" data-plat="tiktok">
+    <span class="pc-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="5" fill="#010101"/>
+        <path d="M16.6 5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5 2.592 2.592 0 0 1-2.59-2.5 2.592 2.592 0 0 1 2.59-2.5c.28 0 .54.04.79.1v-3.1c-.26-.03-.53-.05-.79-.05a5.684 5.684 0 0 0-5.68 5.68 5.684 5.684 0 0 0 5.68 5.68 5.684 5.684 0 0 0 5.68-5.68V9.01a7.35 7.35 0 0 0 4.3 1.38V7.29s-1.96.1-3.24-1.47z" fill="white"/>
+        <path d="M18.36 7.29v-.02a4.278 4.278 0 0 1-1.76-1.45A4.29 4.29 0 0 0 18.36 7.29z" fill="#69C9D0"/>
+        <path d="M9.86 12.45a2.592 2.592 0 0 0-2.59 2.5 2.592 2.592 0 0 0 2.59 2.5 2.592 2.592 0 0 0 2.59-2.5V3h3.09a4.28 4.28 0 0 0 1.06 2.82s.51.5 0 0a4.29 4.29 0 0 0 1.76 1.47v3.1a7.35 7.35 0 0 1-4.3-1.38v6.12a5.684 5.684 0 0 1-5.68 5.68 5.684 5.684 0 0 1-5.68-5.68 5.684 5.684 0 0 1 5.68-5.68c.26 0 .53.02.79.05v3.1c-.25-.06-.51-.1-.79-.1z" fill="#EE1D52"/>
+        <path d="M15.54 3h-3.09v12.4a2.592 2.592 0 0 1-2.59 2.5 2.592 2.592 0 0 1-2.59-2.5 2.592 2.592 0 0 1 2.59-2.5c.28 0 .54.04.79.1v-3.1c-.26-.03-.53-.05-.79-.05a5.684 5.684 0 0 0-5.68 5.68 5.684 5.684 0 0 0 5.68 5.68 5.684 5.684 0 0 0 5.68-5.68V7.01A7.35 7.35 0 0 0 14.84 7V5.82s.51.5 0 0A4.278 4.278 0 0 1 15.54 3z" fill="white"/>
+      </svg>
+    </span>
+    <span>TikTok</span>
+  </button>
+  <!-- Douyin -->
+  <button class="platform-card" data-plat="douyin">
+    <span class="pc-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+        <rect width="24" height="24" rx="5" fill="#161823"/>
+        <path d="M16.5 6.5a3 3 0 0 0 3 3v2a5 5 0 0 1-3-1v4.5a4.5 4.5 0 1 1-4.5-4.5v2a2.5 2.5 0 1 0 2.5 2.5V4h2v2.5z" fill="#FE2C55"/>
+        <path d="M15.5 5.5a3 3 0 0 0 3 3v2a5 5 0 0 1-3-1v4.5a4.5 4.5 0 1 1-4.5-4.5v2a2.5 2.5 0 1 0 2.5 2.5V3h2v2.5z" fill="#25F4EE"/>
+        <path d="M16 5a3 3 0 0 0 3 3v2a5 5 0 0 1-3-1v4.5a4.5 4.5 0 1 1-4.5-4.5v2a2.5 2.5 0 1 0 2.5 2.5V3.5h2V5z" fill="white"/>
+      </svg>
+    </span>
+    <span>Douyin</span>
+  </button>
+  <!-- SoundCloud -->
+  <button class="platform-card" data-plat="sc">
+    <span class="pc-icon" style="color:#ff5500;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M1.175 12.225c-.017 0-.033.01-.05.01A4.174 4.174 0 0 0 .04 16.403a4.07 4.07 0 0 0 1.085 2.75l.002.001c.25.254.526.483.828.683l.001.001c.455.295.98.467 1.543.49h8.854c.56 0 1.003-.446 1.003-1.003V9.703a1 1 0 0 0-.725-.957S11.39 8.5 10.5 8.5c-1.453 0-2.844.528-3.934 1.43A6.125 6.125 0 0 0 1.175 12.225zm2.05-1.31a4.117 4.117 0 0 1 3.024-1.285c.38 0 .746.054 1.094.155C8.47 9.126 9.47 8.5 10.5 8.5v-.001c.133 0 .264.01.392.027V7.5a.5.5 0 0 0-.5-.5H5.05c-1.104 0-2 .895-2 2v1.915zm17.625-5.915c-1.24 0-2.386.437-3.29 1.162A5.752 5.752 0 0 0 12 5c-.34 0-.672.036-.994.098v13.227c.1.024.204.037.311.037h9.333A2.348 2.348 0 0 0 23 16.014V9.352a4.352 4.352 0 0 0-2.15-.352z"/></svg>
+    </span>
+    <span>SoundCloud</span>
+  </button>
+  <!-- YouTube -->
+  <button class="platform-card" data-plat="yt">
+    <span class="pc-icon" style="color:#ff0000;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    </span>
+    <span>YouTube</span>
+  </button>
+  <!-- Threads -->
+  <button class="platform-card" data-plat="th">
+    <span class="pc-icon">
+      <svg width="28" height="28" viewBox="0 0 192 192" fill="none">
+        <circle cx="96" cy="96" r="96" fill="#101010"/>
+        <path d="M141.537 88.988a66.667 66.667 0 0 0-2.518-1.143c-1.482-27.307-16.403-42.94-41.457-43.1h-.34c-14.986 0-27.449 6.396-35.12 18.035l13.425 9.19c5.747-8.733 14.8-10.6 21.695-10.6h.229c8.392.052 14.718 2.492 18.785 7.254 2.966 3.484 4.955 8.313 5.94 14.4a73.228 73.228 0 0 0-23.62-1.04c-23.745 1.368-39.017 15.246-38.02 34.517.506 9.754 5.34 18.135 13.614 23.566 6.985 4.648 15.993 6.925 25.35 6.405 12.351-.698 22.032-5.388 28.776-13.939 5.156-6.606 8.42-15.17 9.878-25.97.003-.024.007-.048.01-.072a73.15 73.15 0 0 1 5.28 1.893c7.44 2.98 12.284 8.226 13.493 14.75 1.235 6.675-.748 13.914-5.607 19.846-5.43 6.619-13.77 10.99-24.08 12.632-4.97.796-10.023.977-14.937.546-14.356-1.267-26.218-7.393-34.26-17.715-7.618-9.797-11.337-22.62-11.076-38.087.258-15.375 4.36-27.993 11.865-36.499 7.432-8.42 18.108-12.826 30.792-12.826h.347c7.673.048 20.032 2.199 27.484 14.222l13.427-9.188c-9.489-14.646-24.025-21.837-43.258-21.969h-.44c-16.673 0-31.003 5.854-41.34 16.935C38.7 72.78 33.82 89.157 33.556 109.104c-.265 19.91 4.92 36.498 15.003 48.01 9.875 11.27 24.297 18.087 41.782 19.708a93.74 93.74 0 0 0 8.688.401c11.36 0 22.96-2.424 32.574-7.17 13.51-6.646 22.565-17.79 25.455-31.374 2.969-13.966-.407-27.51-9.521-37.691z" fill="white"/>
+      </svg>
+    </span>
+    <span>Threads</span>
+  </button>
+  <!-- X/Twitter -->
+  <button class="platform-card" data-plat="tw">
+    <span class="pc-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    </span>
+    <span>X / Twitter</span>
+  </button>
+</div>
+
+<!-- ══════════ FACEBOOK PANEL ══════════ -->
+<div class="plat-panel plat-fb" id="panel-fb">
+  <div class="inp-section">
+    <div class="inp-label">Facebook URL</div>
+    <div class="inp-row">
+      <input type="text" class="url-inp" id="fb-url" placeholder="https://www.facebook.com/watch?v=...">
+      <button class="btn-paste" id="fb-paste">Paste</button>
+    </div>
+    <button class="btn-go" id="fb-go">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Tải Facebook
+    </button>
+  </div>
+  <div class="result-area">
+    <div class="status-box" id="fb-status"></div>
+    <div id="fb-results"></div>
+  </div>
+</div>
+
+<!-- ══════════ INSTAGRAM PANEL ══════════ -->
+<div class="plat-panel plat-ig" id="panel-ig">
+  <div class="inp-section">
+    <div class="inp-label">Instagram URL</div>
+    <div class="inp-row">
+      <input type="text" class="url-inp" id="ig-url" placeholder="https://www.instagram.com/reel/...">
+      <button class="btn-paste" id="ig-paste">Paste</button>
+    </div>
+    <button class="btn-go" id="ig-go">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Tải Instagram
+    </button>
+  </div>
+  <div class="result-area">
+    <div class="status-box" id="ig-status"></div>
+    <div id="ig-results"></div>
+  </div>
+</div>
+
+<!-- ══════════ YOUTUBE PANEL ══════════ -->
+<div class="plat-panel plat-yt" id="panel-yt">
+  <div class="inp-section">
+    <div class="inp-label">YouTube URL</div>
+    <div class="inp-row">
+      <input type="text" class="url-inp" id="yt-url" placeholder="https://www.youtube.com/watch?v=... hoặc Shorts">
+      <button class="btn-paste" id="yt-paste">Paste</button>
+    </div>
+    <button class="btn-go" id="yt-go">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Tải YouTube
+    </button>
+  </div>
+  <div class="result-area">
+    <div class="status-box" id="yt-status"></div>
+    <div id="yt-results"></div>
+  </div>
+</div>
+
+<!-- ══════════ THREADS PANEL ══════════ -->
+<div class="plat-panel plat-th" id="panel-th">
+  <div class="inp-section">
+    <div class="inp-label">Threads URL</div>
+    <div class="inp-row">
+      <input type="text" class="url-inp" id="th-url" placeholder="https://www.threads.net/@.../post/...">
+      <button class="btn-paste" id="th-paste">Paste</button>
+    </div>
+    <button class="btn-go" id="th-go">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Tải Threads
+    </button>
+  </div>
+  <div class="result-area">
+    <div class="status-box" id="th-status"></div>
+    <div id="th-results"></div>
+  </div>
+</div>
+
+<!-- ══════════ TIKTOK PANEL ══════════ -->
+<div class="plat-panel plat-tiktok" id="panel-tiktok" data-iframe-src="tiksave-popup.html">
+  <!-- iframe loaded on demand -->
+</div>
+
+<!-- ══════════ DOUYIN PANEL ══════════ -->
+<div class="plat-panel plat-douyin" id="panel-douyin" data-iframe-src="douyin-popup.html">
+  <!-- iframe loaded on demand -->
+</div>
+
+<!-- ══════════ SCOUNLOUD PANEL ══════════ -->
+<div class="plat-panel plat-sc" id="panel-sc" data-iframe-src="sc-popup.html">
+  <!-- iframe loaded on demand -->
+</div>
+
+<!-- ══════════ TWITTER/X PANEL ══════════ -->
+<div class="plat-panel plat-tw" id="panel-tw">
+  <button class="tw-open-btn" id="tw-open-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.747l7.73-8.835L1.254 2.25H8.08l4.259 5.631 5.905-5.631Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    Mở X/Twitter Downloader
+  </button>
+  <div class="tw-features">
+    <div class="tw-feat">
+      <div class="tw-feat-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline fill="none" stroke="#1d9bf0" stroke-width="2" points="7 10 12 15 17 10"/><line fill="none" stroke="#1d9bf0" stroke-width="2" x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <div class="tw-feat-text">
+        <strong>Download ảnh & video</strong>
+        <span>Hỗ trợ tải ảnh, video, GIF từ tweet</span>
+      </div>
+    </div>
+    <div class="tw-feat">
+      <div class="tw-feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      </div>
+      <div class="tw-feat-text">
+        <strong>Bulk download</strong>
+        <span>Tải nhiều tweet cùng lúc (paste nhiều link)</span>
+      </div>
+    </div>
+    <div class="tw-feat">
+      <div class="tw-feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2"><path d="M7 16.5l5-5 5 5M12 11.5V21"/><rect x="3" y="3" width="18" height="6" rx="1"/></svg>
+      </div>
+      <div class="tw-feat-text">
+        <strong>Upload lên Catbox</strong>
+        <span>Tự động upload & lấy link vĩnh viễn</span>
+      </div>
+    </div>
+    <div class="tw-feat">
+      <div class="tw-feat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1d9bf0" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+      <div class="tw-feat-text">
+        <strong>FxTwitter / VxTwitter</strong>
+        <span>Đa luồng API, tự động fallback</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- API Key Overlay -->
+<div class="key-overlay" id="keyOverlay">
+  <div class="key-modal">
+    <h3>🔑 RapidAPI Key</h3>
+    <p>Key dùng cho Facebook, Instagram, YouTube, Threads. Thay key khi hết quota.</p>
+    <input type="text" class="key-inp" id="keyInput" placeholder="Nhập RapidAPI key mới...">
+    <div class="key-actions">
+      <button class="key-save" id="keySaveBtn">Lưu Key</button>
+      <button class="key-cancel" id="keyCancelBtn">Hủy</button>
+    </div>
+    <div class="key-current" id="keyCurrent"></div>
+
+    <div class="api-links-section">
+      <div class="api-links-title">🔗 APIs đang sử dụng</div>
+      <div class="api-links-list" id="apiLinksList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="rapidapi-config.js"></script>
+<script src="social-popup.js"></script>
+</body>
+</html>

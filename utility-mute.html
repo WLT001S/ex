@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tắt Tiếng Trang Web</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+:root {
+  --brand: #ff6b6b; --brand-hover: #ff5252; --brand-dim: rgba(255,107,107,.15);
+  --bg: #07080f; --bg2: #0d0e1a; --bg3: #131526; --bg4: #191c2e;
+  --bd: rgba(255,255,255,.07); --bd2: rgba(255,255,255,.12);
+  --tx: #e8eaf6; --tx2: rgba(232,234,246,.6); --tx3: rgba(232,234,246,.3);
+  --green: #23d18b; --red: #ff5f5f;
+  --r: 10px; --r2: 7px;
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 2px; }
+html, body { background: var(--bg); color: var(--tx); font-family: 'Space Grotesk', system-ui, sans-serif; }
+body { display: flex; flex-direction: column; height: 100%; }
+
+/* PIN SCREEN */
+#pinScreen {
+  position: absolute; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; z-index: 999;
+}
+#pinScreen.hidden { display: none !important; }
+.pin-wrap { display: flex; flex-direction: column; align-items: center; padding: 20px; }
+.pin-logo-ring {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: linear-gradient(135deg, rgba(255,107,107,.2), rgba(255,153,68,.15));
+  border: 1.5px solid rgba(255,107,107,.35);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 14px; box-shadow: 0 0 20px rgba(255,107,107,.2);
+}
+.pin-title {
+  font-size: 20px; font-weight: 800; margin-bottom: 4px;
+  background: linear-gradient(135deg, var(--brand), #ff9944);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.pin-subtitle { font-size: 12px; color: var(--tx2); margin-bottom: 20px; }
+.pin-dots { display: flex; gap: 10px; margin-bottom: 24px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--bd2); transition: all .15s; }
+.dot.filled { background: var(--brand); border-color: var(--brand); box-shadow: 0 0 8px rgba(255,107,107,.5); }
+.dot.shake { animation: shake .3s ease; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+.pin-keypad { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; width: 216px; margin-bottom: 14px; }
+.key {
+  height: 52px; border-radius: 13px; border: 1px solid var(--bd2);
+  background: var(--bg3); color: var(--tx); font-size: 18px; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+}
+.key:hover { background: var(--bg4); }
+.key:active { transform: scale(.93); }
+.key-del { font-size: 15px; color: var(--tx2); }
+.pin-forgot { background: none; border: none; color: var(--tx3); font-size: 11px; text-decoration: underline; cursor: pointer; margin-top: 2px; }
+
+/* RECOVERY SCREEN */
+#recoveryScreen {
+  position: absolute; inset: 0; background: var(--bg);
+  display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 999;
+}
+#recoveryScreen.hidden { display: none !important; }
+.rec-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 280px; }
+.rec-back { align-self: flex-start; background: none; border: none; color: var(--tx2); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+.rec-back:hover { color: var(--tx); }
+.rec-icon { font-size: 34px; }
+.rec-title { font-size: 16px; font-weight: 800; }
+.rec-question { font-size: 12px; font-weight: 600; color: var(--brand); background: rgba(255,107,107,.08); border: 1px solid rgba(255,107,107,.2); border-radius: 8px; padding: 10px 14px; text-align: center; width: 100%; line-height: 1.4; }
+.rec-input { width: 100%; background: var(--bg3); border: 1.5px solid var(--bd2); border-radius: var(--r2); color: var(--tx); font-size: 12px; padding: 9px 11px; outline: none; font-family: inherit; transition: border-color .18s; }
+.rec-input:focus { border-color: var(--brand); }
+.rec-input::placeholder { color: var(--tx3); }
+.rec-submit { width: 100%; padding: 10px; font-size: 13px; font-weight: 700; border: none; border-radius: var(--r2); background: var(--brand); color: white; cursor: pointer; font-family: inherit; }
+.rec-submit:hover { background: var(--brand-hover); }
+.rec-err { display: none; font-size: 11px; color: var(--red); background: rgba(255,95,95,.08); border: 1px solid rgba(255,95,95,.2); border-radius: 6px; padding: 7px 10px; width: 100%; }
+.rec-err.show { display: block; }
+
+/* MAIN */
+.topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: linear-gradient(135deg, #0d0e1c, #07080f); border-bottom: 1px solid var(--bd); flex-shrink: 0; position: sticky; top: 0; z-index: 99; }
+.back-btn { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(255,255,255,.07); border: 1px solid var(--bd2); border-radius: var(--r2); color: var(--tx2); font-size: 12px; font-weight: 700; cursor: pointer; transition: all .18s; white-space: nowrap; flex-shrink: 0; }
+.back-btn:hover { background: rgba(255,107,107,.15); border-color: rgba(255,107,107,.4); color: var(--brand); }
+.back-btn svg { width: 14px; height: 14px; }
+.topbar-title { font-size: 13px; font-weight: 800; flex: 1; letter-spacing: -.01em; }
+.topbar-sub { font-size: 9px; color: var(--tx3); letter-spacing: .04em; text-transform: uppercase; }
+.topbar-lock { width: 30px; height: 30px; background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.25); border-radius: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all .18s; flex-shrink: 0; }
+.topbar-lock:hover { background: rgba(255,107,107,.22); }
+.topbar-lock svg { width: 14px; height: 14px; color: var(--brand); }
+.content { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sec-label { font-size: 9px; font-weight: 700; color: var(--tx3); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; gap: 5px; }
+.sec-label::before { content: ''; width: 3px; height: 10px; background: var(--brand); border-radius: 2px; }
+.card { background: var(--bg3); border: 1px solid var(--bd); border-radius: var(--r); padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+.field-lbl { font-size: 10px; font-weight: 700; color: var(--tx3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 5px; }
+.inp { width: 100%; background: var(--bg4); border: 1.5px solid var(--bd2); border-radius: var(--r2); color: var(--tx); font-size: 12px; padding: 9px 11px; outline: none; font-family: inherit; transition: border-color .18s, box-shadow .18s; }
+.inp:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-dim); }
+.inp::placeholder { color: var(--tx3); }
+.inp-row { display: flex; gap: 7px; }
+.inp-row .inp { flex: 1; }
+.btn { background: var(--brand); color: #fff; font-weight: 700; font-size: 12px; border: none; border-radius: var(--r2); padding: 9px 16px; cursor: pointer; transition: background .18s, transform .1s; font-family: inherit; white-space: nowrap; display: flex; align-items: center; gap: 5px; justify-content: center; }
+.btn:hover { background: var(--brand-hover); }
+.btn:active { transform: scale(.97); }
+.btn-ghost { flex: 1; background: transparent; border: 1px solid var(--bd2); color: var(--tx2); font-weight: 600; font-size: 11px; border-radius: var(--r2); padding: 8px 10px; cursor: pointer; transition: all .18s; font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.btn-ghost:hover { border-color: var(--brand); color: var(--brand); background: var(--brand-dim); }
+.quick-row { display: flex; gap: 7px; }
+.list-card { background: var(--bg3); border: 1px solid var(--bd); border-radius: var(--r); display: flex; flex-direction: column; overflow: hidden; min-height: 120px; }
+.list-hdr { padding: 10px 14px; border-bottom: 1px solid var(--bd); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.list-hdr-title { font-size: 11px; font-weight: 700; color: var(--tx2); }
+.list-count { font-size: 10px; font-weight: 700; padding: 2px 8px; background: var(--brand-dim); color: var(--brand); border-radius: 100px; }
+.list-body { overflow-y: auto; }
+.list-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 28px 16px; color: var(--tx3); font-size: 12px; text-align: center; }
+.list-empty-icon { font-size: 30px; opacity: .4; }
+.list-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--bd); transition: background .15s; }
+.list-item:last-child { border-bottom: none; }
+.list-item:hover { background: var(--bg4); }
+.site-favicon { width: 28px; height: 28px; border-radius: 7px; background: var(--brand-dim); border: 1px solid rgba(255,107,107,.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
+.site-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.del-btn { width: 26px; height: 26px; border: 1px solid rgba(255,95,95,.25); background: transparent; border-radius: 6px; color: var(--red); cursor: pointer; font-size: 15px; font-weight: 300; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .15s; line-height: 1; }
+.del-btn:hover { background: rgba(255,95,95,.12); border-color: var(--red); }
+.cloud-hdr-row { display: flex; align-items: center; gap: 9px; }
+.cloud-ico { width: 30px; height: 30px; border-radius: 8px; background: rgba(79,142,247,.12); border: 1px solid rgba(79,142,247,.22); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cloud-ico svg { width: 15px; height: 15px; color: #4f8ef7; }
+.cloud-title { font-size: 12px; font-weight: 700; }
+.cloud-sub { font-size: 10px; color: var(--tx3); margin-top: 1px; }
+.cloud-actions { display: flex; gap: 7px; }
+.cloud-actions .btn-ghost { padding: 8px 12px; }
+.cloud-status { font-size: 11px; color: var(--tx3); min-height: 16px; }
+.cloud-status.ok { color: var(--green); }
+.cloud-status.err { color: var(--red); }
+.pin-status-row { display: flex; align-items: center; justify-content: space-between; }
+.pin-status-label { font-size: 12px; font-weight: 700; }
+.pin-status-sub { font-size: 10px; color: var(--tx3); margin-top: 2px; }
+
+/* MODAL */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity .2s; padding: 16px; }
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--bg3); border: 1px solid var(--bd2); border-radius: 14px; width: 100%; max-width: 320px; transform: scale(.95) translateY(6px); transition: transform .22s cubic-bezier(.34,1.56,.64,1); overflow: hidden; }
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-hdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--bd); }
+.modal-hdr h2 { font-size: 14px; font-weight: 700; }
+.modal-x { width: 26px; height: 26px; border-radius: 6px; border: none; background: var(--bg4); color: var(--tx2); font-size: 12px; cursor: pointer; }
+.modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+.modal-ftr { padding: 10px 16px 14px; display: flex; gap: 7px; justify-content: flex-end; border-top: 1px solid var(--bd); }
+.fld { display: flex; flex-direction: column; gap: 5px; }
+.fld label { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--tx2); }
+.modal-divider { font-size: 10px; font-weight: 700; text-transform: uppercase; color: var(--tx3); display: flex; align-items: center; gap: 8px; }
+.modal-divider::before, .modal-divider::after { content: ''; flex: 1; height: 1px; background: var(--bd); }
+select { font-family: inherit; background: var(--bg3); border: 1.5px solid var(--bd2); border-radius: var(--r2); color: var(--tx); padding: 9px 11px; width: 100%; outline: none; font-size: 12px; cursor: pointer; }
+select:focus { border-color: var(--brand); }
+select option { background: var(--bg3); }
+.modal-err { display: none; font-size: 11px; color: var(--red); background: rgba(255,95,95,.08); border: 1px solid rgba(255,95,95,.2); border-radius: 6px; padding: 7px 10px; }
+.modal-err.show { display: block; }
+.btn-cancel { padding: 8px 14px; border-radius: 6px; border: 1px solid var(--bd2); background: transparent; color: var(--tx2); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-cancel:hover { background: var(--bg4); }
+.btn-danger { padding: 8px 14px; border-radius: 6px; border: none; background: rgba(255,95,95,.15); color: var(--red); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-danger:hover { background: var(--red); color: white; }
+.btn-save { padding: 8px 16px; border-radius: 6px; border: none; background: var(--brand); color: white; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.btn-save:hover { background: var(--brand-hover); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%) translateY(6px); background: var(--tx); color: var(--bg); padding: 7px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; opacity: 0; pointer-events: none; z-index: 99999; white-space: nowrap; transition: all .18s; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pinScreen" class="hidden">
+  <div class="pin-wrap">
+    <div class="pin-logo-ring">
+      <svg width="30" height="30" viewBox="0 0 32 32" fill="none">
+        <path d="M16 4C12.686 4 10 6.686 10 10V13H8C6.895 13 6 13.895 6 15V26C6 27.105 6.895 28 8 28H24C25.105 28 26 27.105 26 26V15C26 13.895 25.105 13 24 13H22V10C22 6.686 19.314 4 16 4ZM16 6C18.209 6 20 7.791 20 10V13H12V10C12 7.791 13.791 6 16 6ZM16 18C17.105 18 18 18.895 18 20C18 20.738 17.597 21.374 17 21.722V24H15V21.722C14.403 21.374 14 20.738 14 20C14 18.895 14.895 18 16 18Z" fill="white"/>
+      </svg>
+    </div>
+    <h1 class="pin-title">Tắt Tiếng</h1>
+    <p class="pin-subtitle" id="pinSubtitle">Nhập PIN để mở khóa</p>
+    <div class="pin-dots" id="pinDots">
+      <span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span>
+      <span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="pin-keypad">
+      <button class="key" data-n="1">1</button><button class="key" data-n="2">2</button><button class="key" data-n="3">3</button>
+      <button class="key" data-n="4">4</button><button class="key" data-n="5">5</button><button class="key" data-n="6">6</button>
+      <button class="key" data-n="7">7</button><button class="key" data-n="8">8</button><button class="key" data-n="9">9</button>
+      <button class="key" style="visibility:hidden"></button>
+      <button class="key" data-n="0">0</button>
+      <button class="key key-del" id="pinDel">⌫</button>
+    </div>
+    <button class="pin-forgot" id="forgotPinBtn">Quên PIN?</button>
+  </div>
+</div>
+
+<!-- RECOVERY SCREEN -->
+<div id="recoveryScreen" class="hidden">
+  <div class="rec-wrap">
+    <button class="rec-back" id="recoveryBack">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      Quay lại
+    </button>
+    <div class="rec-icon">🔑</div>
+    <h2 class="rec-title">Khôi phục PIN</h2>
+    <p class="rec-question" id="recoveryQuestion">Câu hỏi bảo mật</p>
+    <input type="text" class="rec-input" id="recoveryAnswer" placeholder="Nhập câu trả lời..." autocomplete="off" spellcheck="false"/>
+    <button class="rec-submit" id="recoverySubmit">Xác nhận →</button>
+    <div class="rec-err" id="recoveryErr"></div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <button class="back-btn" id="backBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+    Quay lại
+  </button>
+  <div style="flex:1">
+    <div class="topbar-title">Tắt Tiếng Trang Web</div>
+    <div class="topbar-sub">Tự động tắt khi truy cập</div>
+  </div>
+  <button class="topbar-lock" id="lockBtn" title="Khóa màn hình">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+    </svg>
+  </button>
+</div>
+
+<div class="content">
+  <div class="sec-label">Thêm trang web</div>
+  <div class="card">
+    <div>
+      <div class="field-lbl">URL hoặc tên miền</div>
+      <div class="inp-row">
+        <input type="text" id="siteUrl" class="inp" placeholder="Ví dụ: youtube.com">
+        <button class="btn" id="addBtn">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Thêm
+        </button>
+      </div>
+    </div>
+    <div class="quick-row">
+      <button class="btn-ghost" id="muteCurrentBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        Mute tab này
+      </button>
+      <button class="btn-ghost" id="unmuteCurrentBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        Unmute tab này
+      </button>
+    </div>
+  </div>
+
+  <div class="sec-label">Danh sách tắt tiếng</div>
+  <div class="list-card">
+    <div class="list-hdr">
+      <span class="list-hdr-title">Trang đang bị tắt tiếng</span>
+      <span class="list-count" id="siteCount">0</span>
+    </div>
+    <div class="list-body" id="mutedList">
+      <div class="list-empty" id="emptyState">
+        <div class="list-empty-icon">🔊</div>
+        <span>Chưa có trang nào được thêm</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label">Bảo mật</div>
+  <div class="card">
+    <div class="pin-status-row">
+      <div>
+        <div class="pin-status-label">PIN Lock</div>
+        <div class="pin-status-sub" id="pinStatusText">Chưa bật</div>
+      </div>
+      <button class="btn" id="setupPinBtn" style="padding:7px 13px;font-size:11px;">Cài PIN</button>
+    </div>
+  </div>
+
+  <div class="sec-label">Cloud Sync</div>
+  <div class="card">
+    <div class="cloud-hdr-row">
+      <div class="cloud-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="cloud-title">Cloud Backup</div>
+        <div class="cloud-sub">Đồng bộ danh sách lên cloud</div>
+      </div>
+    </div>
+    <div>
+      <div class="field-lbl">Cloud User ID</div>
+      <input type="text" id="cloudUserId" class="inp" placeholder="Nhập Cloud User ID của bạn">
+    </div>
+    <div>
+      <div class="field-lbl">PIN Mã hóa (tuỳ chọn)</div>
+      <input type="password" id="cloudPin" class="inp" placeholder="Để trống nếu không dùng">
+    </div>
+    <div class="cloud-actions">
+      <button class="btn-ghost" id="cloudRestoreBtn">⬇ Restore</button>
+      <button class="btn" id="cloudBackupBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+        Backup
+      </button>
+    </div>
+    <div class="cloud-status" id="cloudStatus"></div>
+  </div>
+</div>
+
+<!-- MODAL CÀI PIN -->
+<div class="modal-overlay" id="pinModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h2>🔒 Cài PIN Lock</h2>
+      <button class="modal-x" id="closePinModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fld"><label>PIN mới (4–8 chữ số)</label><input id="newPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="inp" autocomplete="new-password"/></div>
+      <div class="fld"><label>Xác nhận PIN</label><input id="confirmPin" type="password" inputmode="numeric" maxlength="8" placeholder="••••" class="inp" autocomplete="new-password"/></div>
+      <div class="modal-divider">Câu hỏi bảo mật</div>
+      <div class="fld">
+        <label>Câu hỏi</label>
+        <select id="secQuestion">
+          <option value="">-- Chọn câu hỏi --</option>
+          <option value="Tên thú cưng đầu tiên của bạn?">Tên thú cưng đầu tiên của bạn?</option>
+          <option value="Tên trường tiểu học bạn học?">Tên trường tiểu học bạn học?</option>
+          <option value="Tên thành phố nơi bạn sinh ra?">Tên thành phố nơi bạn sinh ra?</option>
+          <option value="Biệt danh thời thơ ấu của bạn?">Biệt danh thời thơ ấu của bạn?</option>
+          <option value="Món ăn yêu thích của bạn?">Món ăn yêu thích của bạn?</option>
+          <option value="custom">✏ Tự nhập câu hỏi...</option>
+        </select>
+      </div>
+      <div class="fld" id="customQField" style="display:none">
+        <label>Câu hỏi tự nhập</label>
+        <input id="customQ" type="text" placeholder="Nhập câu hỏi..." class="inp" autocomplete="off"/>
+      </div>
+      <div class="fld"><label>Câu trả lời</label><input id="secAnswer" type="text" placeholder="Không phân biệt hoa thường" class="inp" autocomplete="off" spellcheck="false"/></div>
+      <div class="modal-err" id="pinErr"></div>
+    </div>
+    <div class="modal-ftr">
+      <button class="btn-cancel" id="cancelPinModal">Hủy</button>
+      <button class="btn-danger" id="removePinBtn" style="display:none">Xóa PIN</button>
+      <button class="btn-save" id="savePinBtn">Lưu PIN</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="utility-mute.js"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Credits — SoundCloud Downloader Pro</title>
+<style>
+:root{
+  --bg:#0e0e14;--bg2:#16161e;--bg3:#1e1e28;--bd:#2a2a38;
+  --ac:#ff5500;--aglow:rgba(255,85,0,.3);
+  --tx:#eeeef5;--tx2:#7a7a9a;--tx3:#3a3a52;
+  --ok:#00d68f;--mono:'Courier New',monospace;--ui:system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:var(--ui);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  padding:40px 20px}
+.wrap{width:100%;max-width:480px;display:flex;flex-direction:column;gap:20px}
+
+/* logo */
+.logo-row{display:flex;align-items:center;gap:14px}
+.logo-icon{width:52px;height:52px;background:var(--ac);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 28px var(--aglow);flex-shrink:0}
+.logo-text h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.logo-text p{font-size:12px;color:var(--tx2);margin-top:3px;font-family:var(--mono)}
+
+/* card */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:14px;padding:22px 24px}
+.card-title{font-size:11px;font-family:var(--mono);text-transform:uppercase;
+  letter-spacing:.9px;color:var(--tx3);margin-bottom:14px}
+
+/* author block */
+.author{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#ff8800);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;flex-shrink:0;box-shadow:0 0 16px var(--aglow)}
+.author-info h2{font-size:15px;font-weight:600;margin-bottom:2px}
+.author-info p{font-size:12px;color:var(--tx2)}
+
+/* social links */
+.socials{display:flex;flex-direction:column;gap:8px}
+.social-link{display:flex;align-items:center;gap:10px;
+  background:var(--bg3);border:1px solid var(--bd);border-radius:9px;
+  padding:10px 14px;text-decoration:none;color:var(--tx);
+  transition:all .18s;cursor:pointer}
+.social-link:hover{border-color:var(--ac);background:rgba(255,85,0,.07);transform:translateX(3px)}
+.social-icon{width:32px;height:32px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0}
+.social-info{flex:1;min-width:0}
+.social-name{font-size:12px;font-weight:600}
+.social-handle{font-size:11px;color:var(--tx2);font-family:var(--mono);margin-top:1px}
+.social-arrow{color:var(--tx3);font-size:14px}
+
+/* divider */
+hr{border:none;border-top:1px solid var(--bd)}
+
+/* version info */
+.version-row{display:flex;justify-content:space-between;align-items:center}
+.ver-item{text-align:center}
+.ver-val{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--ac);margin-bottom:2px}
+.ver-lbl{font-size:10px;color:var(--tx3)}
+
+/* tech stack */
+.tech-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tech-pill{background:var(--bg3);border:1px solid var(--bd);
+  border-radius:100px;padding:3px 10px;
+  font-size:10px;font-family:var(--mono);color:var(--tx2)}
+
+/* footer note */
+.note{text-align:center;font-size:11px;color:var(--tx3);line-height:1.6}
+.note span{color:var(--ac)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Logo -->
+  <div class="logo-row">
+    <div class="logo-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="white">
+        <path d="M12 16l-5-5h3V4h4v7h3l-5 5zm-7 2h14v2H5v-2z"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <h1>SoundCloud Downloader Pro</h1>
+      <p>Chrome Extension · v2.1.0</p>
+    </div>
+  </div>
+
+  <!-- Author card -->
+  <div class="card">
+    <div class="card-title">👤 Tác giả</div>
+    <div class="author">
+      <div class="avatar">🎵</div>
+      <div class="author-info">
+        <h2>Ng Duy</h2>
+        <p>Developer · Music lover</p>
+      </div>
+    </div>
+
+    <div class="socials">
+      <a class="social-link" href="https://facebook.com/" target="_blank">
+        <div class="social-icon" style="background:#1877f2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+            <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/>
+          </svg>
+        </div>
+        <div class="social-info">
+          <div class="social-name">Facebook</div>
+          <div class="social-handle">facebook.com/tye.wd</div>
+        </div>
+        <div class="social-arrow">→</div>
+      </a>
+
+      <a class="social-link" href="https://www.tiktok.com/" target="_blank">
+        <div class="social-icon" style="background:#010101">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+            <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V9.05a8.16 8.16 0 004.77 1.52V7.12a4.85 4.85 0 01-1-.43z"/>
+          </svg>
+        </div>
+        <div class="social-info">
+          <div class="social-name">TikTok</div>
+          <div class="social-handle">@tye.wd_</div>
+        </div>
+        <div class="social-arrow">→</div>
+      </a>
+
+      <a class="social-link" href="https://soundcloud.com/" target="_blank">
+        <div class="social-icon" style="background:#ff5500">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+            <path d="M11.56 8.87V17h8.76c1 0 1.68-.68 1.68-1.67 0-.91-.68-1.59-1.6-1.59h-.17c.04-.17.06-.34.06-.51 0-1.33-1.08-2.41-2.41-2.41-.48 0-.93.14-1.31.39C16.18 9.94 14.97 9 13.54 9c-.74 0-1.41.27-1.98.87zM0 15.33C0 16.15.67 17 1.5 17S3 16.15 3 15.33V9.67C3 8.85 2.33 8 1.5 8S0 8.85 0 9.67v5.66zM4 15.5c0 .83.67 1.5 1.5 1.5S7 16.33 7 15.5V7.5C7 6.67 6.33 6 5.5 6S4 6.67 4 7.5V15.5zM8 15.5c0 .83.67 1.5 1.5 1.5S11 16.33 11 15.5V9.5C11 8.67 10.33 8 9.5 8S8 8.67 8 9.5v6z"/>
+          </svg>
+        </div>
+        <div class="social-info">
+          <div class="social-name">SoundCloud</div>
+          <div class="social-handle">soundcloud.com/23-wndz</div>
+        </div>
+        <div class="social-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Version & Tech -->
+  <div class="card">
+    <div class="card-title">⚙️ Thông tin kỹ thuật</div>
+    <div class="version-row" style="margin-bottom:14px">
+      <div class="ver-item"><div class="ver-val">2.1.0</div><div class="ver-lbl">Version</div></div>
+      <div class="ver-item"><div class="ver-val">MV3</div><div class="ver-lbl">Manifest</div></div>
+      <div class="ver-item"><div class="ver-val">Chrome</div><div class="ver-lbl">Browser</div></div>
+      <div class="ver-item"><div class="ver-val">✓ UTF-8</div><div class="ver-lbl">Encoding</div></div>
+    </div>
+    <hr style="margin-bottom:12px">
+    <div class="card-title" style="margin-bottom:8px">Tech stack</div>
+    <div class="tech-list">
+      <span class="tech-pill">Chrome Extension API</span>
+      <span class="tech-pill">SoundCloud API v2</span>
+      <span class="tech-pill">JSZip (custom)</span>
+      <span class="tech-pill">CompressionStream</span>
+      <span class="tech-pill">WebRequest API</span>
+      <span class="tech-pill">OAuth Token</span>
+      <span class="tech-pill">Vanilla JS</span>
+    </div>
+  </div>
+
+  <p class="note">
+    Made with <span>♥</span> for personal use · 2025<br>
+    Tải nhạc để nghe offline — hãy ủng hộ nghệ sĩ bạn yêu thích!
+  </p>
+
+</div>
+</body>
+</html>

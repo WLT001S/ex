@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>TikTok Bulk Downloader</title>
+<style>
+:root {
+  --bg:#0b0b14; --bg2:#13131e; --bg3:#1a1a28; --bd:#252535;
+  --ac:#fe2c55; --aglow:rgba(254,44,85,.25); --adim:rgba(254,44,85,.1);
+  --tx:#eeeef5; --tx2:#7a7a9a; --tx3:#3a3a52;
+  --ok:#00d68f; --warn:#ffaa00; --er:#ff4d6d;
+  --r:12px; --mono:'Courier New',monospace; --ui:system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--ui);min-height:100vh;height:100vh;display:flex;flex-direction:column;padding:20px 24px 24px;gap:16px;overflow:hidden}
+.hdr{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.hdr-logo{width:36px;height:36px;background:var(--ac);border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px var(--aglow);flex-shrink:0}
+.hdr h1{font-size:15px;font-weight:700}
+.hdr p{font-size:11px;color:var(--tx2);margin-top:1px}
+.main{display:grid;grid-template-columns:400px 1fr;gap:16px;flex:1;min-height:0}
+.left{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding-right:4px}
+.left::-webkit-scrollbar{width:3px}
+.left::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);padding:20px 22px}
+.card.st-ok{border-color:var(--ok)}.card.st-er{border-color:var(--er)}
+.ti{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+.ti-logo{width:52px;height:52px;background:var(--ac);border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px var(--aglow);flex-shrink:0}
+.ti-meta{flex:1;min-width:0}
+.ti-badge{display:inline-block;background:var(--adim);color:var(--ac);font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.ti-title{font-size:15px;font-weight:600;margin-bottom:2px}
+.ti-sub{font-size:12px;color:var(--tx2)}
+.banner{display:none;border-radius:8px;padding:10px 14px;font-size:12px;font-weight:500;text-align:center;margin-bottom:12px}
+.banner.ok{display:block;background:rgba(0,214,143,.07);border:1px solid var(--ok);color:var(--ok)}
+.banner.er{display:block;background:rgba(255,77,109,.07);border:1px solid var(--er);color:var(--er)}
+.banner.warn{display:block;background:rgba(255,170,0,.07);border:1px solid var(--warn);color:var(--warn)}
+.cur{background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.spin{width:13px;height:13px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+.cur-name{font-size:12px;font-weight:500;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cur-idx{font-family:var(--mono);font-size:10px;color:var(--tx3);flex-shrink:0}
+.prg{margin-bottom:12px}
+.prg-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.prg-lbl{font-size:11px;color:var(--tx2)}
+.prg-pct{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ac)}
+.bar-bg{background:var(--bg3);border-radius:100px;height:4px;overflow:hidden;border:1px solid var(--bd);margin-bottom:5px}
+.bar{height:100%;border-radius:100px;width:0%;transition:width .3s ease;background:linear-gradient(90deg,var(--ac),#ff8800);box-shadow:0 0 8px var(--aglow)}
+.stats{display:none;gap:8px;margin-bottom:12px}
+.stats.on{display:flex}
+.stat{flex:1;background:var(--bg3);border:1px solid var(--bd);border-radius:8px;padding:9px 12px;text-align:center}
+.stat .v{font-family:var(--mono);font-size:16px;font-weight:700;margin-bottom:1px}
+.stat .l{font-size:10px;color:var(--tx3)}
+.stat.ok .v{color:var(--ok)}.stat.er .v{color:var(--er)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:8px;border:none;font-family:var(--ui);font-size:12px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn svg{width:13px;height:13px;flex-shrink:0}
+.btn-ac{background:var(--ac);color:#fff;box-shadow:0 3px 10px var(--aglow);flex:1}
+.btn-ac:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.btn-er{background:var(--bg3);color:var(--er);border:1px solid var(--er)}
+.btn-er:hover:not(:disabled){background:rgba(255,77,109,.1)}
+.btn-er:disabled{opacity:.4;cursor:not-allowed}
+.right{display:flex;flex-direction:column;min-height:0}
+.log-wrap{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r);display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+.log-hdr{padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.8px;flex-shrink:0}
+.log-hdr-btns{display:flex;gap:6px;align-items:center}
+.log-clear{background:none;border:1px solid var(--bd);border-radius:4px;color:var(--tx3);font-family:var(--mono);font-size:9px;padding:2px 7px;cursor:pointer;transition:all .15s}
+.log-clear:hover{border-color:var(--er);color:var(--er)}
+.log-body{flex:1;padding:8px 12px;overflow-y:scroll;font-family:var(--mono);font-size:11px;line-height:1.65;overscroll-behavior:contain}
+.log-body::-webkit-scrollbar{width:5px}
+.log-body::-webkit-scrollbar-track{background:var(--bg3)}
+.log-body::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.ll{display:flex;gap:8px;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.025)}
+.ll:last-child{border:none}
+.lt{color:var(--tx3);flex-shrink:0;user-select:none}
+.lm{flex:1;word-break:break-all;color:var(--tx2)}
+.ll.ok .lm{color:var(--ok)}.ll.er .lm{color:var(--er)}.ll.warn .lm{color:var(--warn)}
+.autoscroll-btn{background:none;border:1px solid var(--bd);border-radius:4px;color:var(--tx3);font-family:var(--mono);font-size:9px;padding:2px 7px;cursor:pointer;transition:all .15s}
+.autoscroll-btn.on{border-color:var(--ac);color:var(--ac)}
+.fmt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
+.fmt-tag{font-family:var(--mono);font-size:9px;padding:2px 7px;border-radius:100px;background:var(--bg3);border:1px solid var(--bd);color:var(--tx2);text-transform:uppercase;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-logo">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.77a4.85 4.85 0 01-1.01-.08z"/></svg>
+  </div>
+  <div>
+    <h1>TikTok Bulk Downloader</h1>
+    <p>Đừng đóng tab này trong khi đang tải</p>
+  </div>
+</div>
+<div class="main">
+  <div class="left">
+    <div class="card" id="card">
+      <div class="ti">
+        <div class="ti-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.77a4.85 4.85 0 01-1.01-.08z"/></svg>
+        </div>
+        <div class="ti-meta">
+          <div class="ti-badge">BULK DOWNLOAD</div>
+          <div class="ti-title" id="tiTitle">Đang chuẩn bị...</div>
+          <div class="ti-sub" id="tiSub"></div>
+        </div>
+      </div>
+      <div class="fmt-tags" id="fmtTags"></div>
+      <div class="banner" id="banOk"></div>
+      <div class="banner" id="banEr"></div>
+      <div class="cur" id="curRow">
+        <div class="spin"></div>
+        <div class="cur-name" id="curName">Đang kết nối...</div>
+        <div class="cur-idx" id="curIdx"></div>
+      </div>
+      <div class="prg">
+        <div class="prg-top">
+          <span class="prg-lbl" id="prgLbl">Khởi động...</span>
+          <span class="prg-pct" id="prgPct">0%</span>
+        </div>
+        <div class="bar-bg"><div class="bar" id="prgBar"></div></div>
+      </div>
+      <div class="stats" id="statsRow">
+        <div class="stat ok"><div class="v" id="sDone">0</div><div class="l">Đã tải</div></div>
+        <div class="stat er"><div class="v" id="sFail">0</div><div class="l">Thất bại</div></div>
+        <div class="stat"><div class="v" id="sTotal" style="color:var(--tx2)">0</div><div class="l">Tổng</div></div>
+      </div>
+      <div class="btns" id="btns">
+        <button class="btn btn-er" id="cancelBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          Hủy tải
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="right">
+    <div class="log-wrap">
+      <div class="log-hdr">
+        <span>📋 Log chi tiết</span>
+        <div class="log-hdr-btns">
+          <span id="logCnt" style="margin-right:6px">0 dòng</span>
+          <button class="autoscroll-btn on" id="autoScrollBtn">⬇ Auto</button>
+          <button class="log-clear" id="clearLogBtn">Xóa</button>
+        </div>
+      </div>
+      <div class="log-body" id="logBody"></div>
+    </div>
+  </div>
+</div>
+<script src="tiktok-bulk.js"></script>
+</body>
+</html>

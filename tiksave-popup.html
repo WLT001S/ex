@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<style>html,body{width:100%;height:100%;}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikSave Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tiksave.css">
+</head>
+<body class="theme-dark">
+
+<!-- Animated background -->
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.18 8.18 0 004.78 1.52V6.77a4.85 4.85 0 01-1.01-.08z" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="logo-text">
+      <span class="logo-main">TikSave</span>
+      <span class="logo-pro">PRO</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" id="historyBtn" title="Lịch sử tải">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+    </button>
+    <button class="btn-icon" id="statsBtn" title="Thống kê">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+    </button>
+    <button class="theme-toggle" id="themeToggle" title="Đổi theme">
+      <div class="toggle-track">
+        <div class="toggle-thumb">
+          <svg class="sun-icon" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3" stroke="currentColor" stroke-width="2"/><line x1="12" y1="21" x2="12" y2="23" stroke="currentColor" stroke-width="2"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke="currentColor" stroke-width="2"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke="currentColor" stroke-width="2"/><line x1="1" y1="12" x2="3" y2="12" stroke="currentColor" stroke-width="2"/><line x1="21" y1="12" x2="23" y2="12" stroke="currentColor" stroke-width="2"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke="currentColor" stroke-width="2"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <svg class="moon-icon" width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </div>
+      </div>
+    </button>
+  </div>
+</header>
+
+<!-- Tab Navigation -->
+<nav class="tab-nav">
+  <button class="tab-btn active" data-tab="single">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10,8 16,12 10,16"/></svg>
+    Single
+  </button>
+  <button class="tab-btn" data-tab="bulk">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Bulk
+  </button>
+
+  <button class="tab-btn" data-tab="settings">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    Settings
+  </button>
+</nav>
+
+<!-- ============ TAB: SINGLE ============ -->
+<div class="tab-content active" id="tab-single">
+  <!-- Quick detect from current tab -->
+  <div class="detect-bar" id="detectBar">
+    <div class="detect-info">
+      <div class="detect-dot pulse"></div>
+      <span id="detectText">Đang kiểm tra trang hiện tại...</span>
+    </div>
+    <button class="btn-detect" id="autoFillBtn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Auto Fill
+    </button>
+  </div>
+
+  <!-- URL Input -->
+  <div class="input-group">
+    <div class="input-wrapper">
+      <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+      </svg>
+      <input type="text" id="urlInput" class="url-input" placeholder="Dán link TikTok vào đây..." autocomplete="off">
+      <button class="btn-paste" id="pasteBtn" title="Dán từ clipboard">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="4" rx="1"/><path d="M17 4h1a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1"/></svg>
+      </button>
+    </div>
+    <button class="btn-analyze" id="analyzeBtn">
+      <span class="btn-text">Phân tích</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+  </div>
+
+  <!-- Loading state -->
+  <div class="loading-state" id="loadingState" style="display:none">
+    <div class="loader-ring">
+      <div class="loader-segment"></div>
+    </div>
+    <div class="loading-steps">
+      <div class="step active" id="step1">🔍 Đang phân tích URL...</div>
+      <div class="step" id="step2">📡 Kết nối API...</div>
+      <div class="step" id="step3">✨ Lấy dữ liệu media...</div>
+    </div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="result-card" id="resultCard" style="display:none">
+    <div class="media-preview">
+      <div class="preview-thumb">
+        <img id="thumbImg" src="" alt="Thumbnail">
+        <div class="preview-overlay">
+          <div class="preview-type-badge" id="mediaTypeBadge">VIDEO</div>
+          <div class="preview-duration" id="mediaDuration"></div>
+        </div>
+      </div>
+      <div class="media-info">
+        <p class="media-author" id="mediaAuthor">@username</p>
+        <p class="media-title" id="mediaTitle">Đang tải thông tin...</p>
+        <div class="media-stats">
+          <span class="stat" id="statLikes">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            0
+          </span>
+          <span class="stat" id="statViews">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            0
+          </span>
+          <span class="stat" id="statComments">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            0
+          </span>
+          <span class="stat" id="statShares">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            0
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Download Options -->
+    <div class="download-section">
+      <div class="section-label">Chọn định dạng tải</div>
+      <div class="download-grid" id="downloadGrid">
+        <!-- Generated by JS -->
+      </div>
+    </div>
+
+    <!-- Quality selector (for video) -->
+    <div class="quality-section" id="qualitySection" style="display:none">
+      <div class="section-label">Chất lượng video</div>
+      <div class="quality-pills" id="qualityPills">
+        <button class="quality-pill active" data-quality="hd">HD</button>
+        <button class="quality-pill" data-quality="sd">SD</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div class="error-state" id="errorState" style="display:none">
+    <div class="error-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <p class="error-msg" id="errorMsg">Không thể lấy dữ liệu. Vui lòng thử lại.</p>
+    <button class="btn-retry" id="retryBtn">Thử lại</button>
+  </div>
+</div>
+
+<!-- ============ TAB: BULK ============ -->
+<div class="tab-content" id="tab-bulk">
+  <div class="bulk-header">
+    <p class="tab-desc">Dán nhiều link TikTok, mỗi link một dòng</p>
+    <div class="bulk-actions-top">
+      <button class="btn-sm" id="clearBulkBtn">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        Xóa
+      </button>
+      <span class="url-counter" id="urlCounter">0 links</span>
+    </div>
+  </div>
+  <textarea class="bulk-input" id="bulkInput" placeholder="https://www.tiktok.com/@user/video/123456&#10;https://www.tiktok.com/@user/video/789012&#10;..."></textarea>
+
+  <div class="bulk-format-section">
+    <div class="section-label">Định dạng tải xuống</div>
+    <div class="format-chips">
+      <label class="format-chip">
+        <input type="checkbox" name="bulkFormat" value="video_hd" checked>
+        <span>Video HD</span>
+      </label>
+      <label class="format-chip">
+        <input type="checkbox" name="bulkFormat" value="video_sd">
+        <span>Video SD</span>
+      </label>
+      <label class="format-chip">
+        <input type="checkbox" name="bulkFormat" value="audio">
+        <span>Audio MP3</span>
+      </label>
+      <label class="format-chip">
+        <input type="checkbox" name="bulkFormat" value="cover">
+        <span>Ảnh bìa</span>
+      </label>
+      <label class="format-chip">
+        <input type="checkbox" name="bulkFormat" value="images" checked>
+        <span>🖼 Ảnh (Photo)</span>
+      </label>
+    </div>
+    <div style="font-size:10px;color:var(--text-muted);margin-top:6px;padding:0 2px">
+      💡 Link <b>/photo/</b> (slideshow): bật "Ảnh (Photo)" để tải từng ảnh riêng lẻ
+    </div>
+  </div>
+
+  <button class="btn-primary full-width" id="startBulkBtn">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Bắt đầu tải xuống
+  </button>
+
+  <div class="bulk-open-hint">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+    Sẽ mở trang tải riêng (giữ tab đó mở cho đến khi xong)
+  </div>
+</div>
+
+
+<!-- ============ TAB: SETTINGS ============ -->
+<div class="tab-content" id="tab-settings">
+  <div class="settings-list">
+
+    <div class="setting-group-label">API & Nguồn dữ liệu</div>
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">API Provider</span>
+        <span class="setting-desc">Chọn nguồn API tải video</span>
+      </div>
+      <select class="setting-select" id="apiProvider">
+        <option value="auto">Auto (Nhanh nhất – Khuyên dùng)</option>
+        <option value="tikwm">TikWM</option>
+        <option value="lovetik">LoveTik (Backup)</option>
+      </select>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">TikWM API Key</span>
+        <span class="setting-desc">Không bắt buộc (free tier có sẵn)</span>
+      </div>
+      <input type="text" class="setting-input" id="tikwmKey" placeholder="Optional API key">
+    </div>
+
+    <div class="setting-group-label">Tải xuống</div>
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Chất lượng mặc định</span>
+        <span class="setting-desc">Ưu tiên HD hay SD</span>
+      </div>
+      <select class="setting-select" id="defaultQuality">
+        <option value="hd">HD (No watermark)</option>
+        <option value="sd">SD</option>
+        <option value="watermark">Có watermark</option>
+      </select>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Đặt tên file</span>
+        <span class="setting-desc">Format tên file khi tải</span>
+      </div>
+      <select class="setting-select" id="fileNaming">
+        <option value="id">Video ID</option>
+        <option value="author_id">@author_id</option>
+        <option value="title">Tiêu đề</option>
+        <option value="date_id">Ngày_ID</option>
+      </select>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Tốc độ bulk download</span>
+        <span class="setting-desc">Số luồng tải song song</span>
+      </div>
+      <select class="setting-select" id="concurrentDL">
+        <option value="1">1 (An toàn)</option>
+        <option value="2" selected>2 (Khuyên dùng)</option>
+        <option value="3">3 (Nhanh)</option>
+        <option value="5">5 (Rất nhanh)</option>
+      </select>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Ưu tiên H.264 (fix HEVC)</span>
+        <span class="setting-desc">Tránh lỗi video không xem được trên Windows</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="preferH264" checked>
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group-label">Giao diện</div>
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Hiệu ứng nền</span>
+        <span class="setting-desc">Tắt để nhẹ hơn</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="bgEffects" checked>
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Thông báo</span>
+        <span class="setting-desc">Thông báo khi tải xong</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="notifyDone" checked>
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Auto-detect URL</span>
+        <span class="setting-desc">Tự nhận diện link khi mở popup</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="autoDetect" checked>
+        <span class="switch-slider"></span>
+      </label>
+    </div>
+
+    <div class="setting-group-label">Dữ liệu</div>
+    <div class="setting-item">
+      <div class="setting-info">
+        <span class="setting-name">Xóa lịch sử tải</span>
+        <span class="setting-desc" id="historyCount">0 mục</span>
+      </div>
+      <button class="btn-danger-sm" id="clearHistoryBtn">Xóa</button>
+    </div>
+
+    <div class="settings-version">TikSave Pro v2.0 · Built with ♥</div>
+  </div>
+</div>
+
+<!-- ============ HISTORY PANEL ============ -->
+<div class="side-panel" id="historyPanel">
+  <div class="panel-header">
+    <h3>Lịch sử tải xuống</h3>
+    <button class="btn-icon panel-close" id="closeHistoryBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="history-list" id="historyList">
+    <div class="empty-state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+      </svg>
+      <p>Chưa có lịch sử tải</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATS PANEL ============ -->
+<div class="side-panel" id="statsPanel">
+  <div class="panel-header">
+    <h3>Thống kê</h3>
+    <button class="btn-icon panel-close" id="closeStatsBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-card"><div class="stat-num" id="statTotal">0</div><div class="stat-label">Tổng tải</div></div>
+    <div class="stat-card"><div class="stat-num" id="statVideos">0</div><div class="stat-label">Videos</div></div>
+    <div class="stat-card"><div class="stat-num" id="statAudio">0</div><div class="stat-label">Audio</div></div>
+    <div class="stat-card"><div class="stat-num" id="statPhotos">0</div><div class="stat-label">Ảnh</div></div>
+  </div>
+  <canvas id="statsChart" width="280" height="120" style="margin:12px auto;display:block"></canvas>
+</div>
+
+<!-- Overlay -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script src="tiksave.js"></script>
+</body>
+</html>

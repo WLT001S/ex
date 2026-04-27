@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Token Manager</title>
+  <style>
+    /* ═══════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── THEME: DARK (default) ── */
+    :root {
+      --brand:       #5865f2;
+      --brand-hover: #4752c4;
+      --brand-dim:   rgba(88,101,242,0.15);
+      --bg:          #0e0f14;
+      --bg2:         #151720;
+      --bg3:         #1d1f2a;
+      --card:        #1a1c26;
+      --card-hover:  #20222e;
+      --border:      rgba(255,255,255,0.07);
+      --border2:     rgba(255,255,255,0.12);
+      --t1:          #ffffff;
+      --t2:          rgba(255,255,255,0.65);
+      --t3:          rgba(255,255,255,0.35);
+      --green:       #23a55a;
+      --red:         #f23f42;
+      --yellow:      #f0b232;
+      --blue:        #5865f2;
+      --radius:      10px;
+      --radius-sm:   6px;
+      --shadow:      0 8px 32px rgba(0,0,0,0.45);
+    }
+
+    /* ── THEME: LIGHT ── */
+    body[data-theme="light"] {
+      --brand:       #5865f2;
+      --brand-hover: #4752c4;
+      --brand-dim:   rgba(88,101,242,0.10);
+      --bg:          #f2f3f5;
+      --bg2:         #ffffff;
+      --bg3:         #e8eaf0;
+      --card:        #ffffff;
+      --card-hover:  #f8f9fb;
+      --border:      rgba(0,0,0,0.08);
+      --border2:     rgba(0,0,0,0.14);
+      --t1:          #060607;
+      --t2:          rgba(0,0,0,0.60);
+      --t3:          rgba(0,0,0,0.38);
+      --green:       #1e8a49;
+      --red:         #d83c3e;
+      --yellow:      #c87941;
+      --blue:        #5865f2;
+      --radius:      10px;
+      --radius-sm:   6px;
+      --shadow:      0 4px 20px rgba(0,0,0,0.12);
+    }
+
+    /* ── THEME: MIDNIGHT ── */
+    body[data-theme="midnight"] {
+      --brand:       #7289da;
+      --brand-hover: #5b73c7;
+      --brand-dim:   rgba(114,137,218,0.15);
+      --bg:          #040507;
+      --bg2:         #0a0b10;
+      --bg3:         #111219;
+      --card:        #0e0f16;
+      --card-hover:  #141520;
+      --border:      rgba(255,255,255,0.05);
+      --border2:     rgba(255,255,255,0.09);
+      --t1:          #e8eaf0;
+      --t2:          rgba(232,234,240,0.60);
+      --t3:          rgba(232,234,240,0.30);
+      --green:       #2dc56e;
+      --red:         #ff4545;
+      --yellow:      #ffcc44;
+      --blue:        #7289da;
+      --radius:      10px;
+      --radius-sm:   6px;
+      --shadow:      0 8px 40px rgba(0,0,0,0.7);
+    }
+
+    /* ── THEME: PURPLE ── */
+    body[data-theme="purple"] {
+      --brand:       #9b59b6;
+      --brand-hover: #8e44ad;
+      --brand-dim:   rgba(155,89,182,0.15);
+      --bg:          #0f0a18;
+      --bg2:         #170f23;
+      --bg3:         #1e1530;
+      --card:        #1a1229;
+      --card-hover:  #221834;
+      --border:      rgba(155,89,182,0.12);
+      --border2:     rgba(155,89,182,0.22);
+      --t1:          #f0eaff;
+      --t2:          rgba(240,234,255,0.65);
+      --t3:          rgba(240,234,255,0.35);
+      --green:       #2dc56e;
+      --red:         #ff4545;
+      --yellow:      #ffcc44;
+      --blue:        #9b59b6;
+      --radius:      10px;
+      --radius-sm:   6px;
+      --shadow:      0 8px 32px rgba(155,89,182,0.25);
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--t1);
+      font-family: -apple-system, 'Segoe UI', 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════
+       SCROLLBAR
+    ═══════════════════════════════ */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+    /* ═══════════════════════════════
+       HEADER
+    ═══════════════════════════════ */
+    .header {
+      padding: 14px 16px 10px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .logo-icon {
+      width: 28px; height: 28px;
+      background: var(--brand);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--t1);
+    }
+
+    .logo-badge {
+      font-size: 9px;
+      font-weight: 700;
+      background: var(--brand-dim);
+      color: var(--brand);
+      padding: 1px 6px;
+      border-radius: 20px;
+      border: 1px solid rgba(88,101,242,0.3);
+      letter-spacing: 0.5px;
+    }
+
+    /* ═══════════════════════════════
+       STATUS TOAST
+    ═══════════════════════════════ */
+    .status-wrap {
+      padding: 0 12px;
+      flex-shrink: 0;
+    }
+
+    .status {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 500;
+      margin: 8px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      animation: slideDown 0.2s ease;
+    }
+
+    .status.hidden { display: none; }
+
+    .status-success { background: rgba(35,165,90,0.18); color: #3ba55d; border: 1px solid rgba(35,165,90,0.3); }
+    .status-error   { background: rgba(242,63,66,0.15);  color: #f03e3e; border: 1px solid rgba(242,63,66,0.3); }
+    .status-info    { background: rgba(88,101,242,0.15); color: #7289da; border: 1px solid rgba(88,101,242,0.3); }
+    .status-warning { background: rgba(240,178,50,0.15); color: #f0b232; border: 1px solid rgba(240,178,50,0.3); }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ═══════════════════════════════
+       TAB NAV (internal, top)
+    ═══════════════════════════════ */
+    .tab-nav {
+      display: flex;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px;
+      flex-shrink: 0;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 4px;
+      border: none;
+      background: transparent;
+      color: var(--t3);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .tab-btn:hover { color: var(--t2); }
+    .tab-btn.active { color: var(--brand); border-bottom-color: var(--brand); }
+
+    /* ═══════════════════════════════
+       MAIN CONTENT AREA
+    ═══════════════════════════════ */
+    .tab-content {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .tab-panel.active { display: flex; }
+
+    /* ═══════════════════════════════
+       SECTION CARDS
+    ═══════════════════════════════ */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--t3);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-title svg { width: 12px; height: 12px; }
+
+    /* ═══════════════════════════════
+       INPUTS
+    ═══════════════════════════════ */
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-sm);
+      color: var(--t1);
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      border-color: var(--brand);
+    }
+
+    input::placeholder { color: var(--t3); }
+
+    /* ═══════════════════════════════
+       BUTTONS
+    ═══════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    .btn-brand   { background: var(--brand); color: #fff; }
+    .btn-brand:hover:not(:disabled) { background: var(--brand-hover); }
+
+    .btn-ghost   { background: rgba(255,255,255,0.07); color: var(--t2); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,0.12); }
+
+    .btn-danger  { background: rgba(242,63,66,0.18); color: var(--red); border: 1px solid rgba(242,63,66,0.3); }
+    .btn-danger:hover:not(:disabled) { background: rgba(242,63,66,0.28); }
+
+    .btn-success { background: rgba(35,165,90,0.18); color: var(--green); border: 1px solid rgba(35,165,90,0.3); }
+    .btn-success:hover:not(:disabled) { background: rgba(35,165,90,0.28); }
+
+    .btn-sm { padding: 5px 9px; font-size: 11px; }
+    .btn-icon { padding: 7px; width: 32px; height: 32px; }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Loading spinner */
+    .btn.loading { position: relative; color: transparent; }
+    .btn.loading::after {
+      content: '';
+      position: absolute;
+      width: 12px; height: 12px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ═══════════════════════════════
+       TOKEN CARDS — REDESIGNED
+    ═══════════════════════════════ */
+    .token-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .token-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      animation: fadeIn 0.2s ease;
+      position: relative;
+    }
+
+    .token-card:hover { background: var(--card-hover); border-color: var(--border2); box-shadow: 0 4px 20px rgba(0,0,0,0.25); }
+    .token-card.is-active { border-color: rgba(88,101,242,0.55); box-shadow: 0 0 0 1px rgba(88,101,242,0.2), 0 4px 20px rgba(88,101,242,0.15); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top row: avatar + name + badge + actions */
+    .card-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Avatar */
+    .token-avatar {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      object-fit: cover;
+      background: var(--bg2);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--t3);
+      font-size: 18px;
+      overflow: hidden;
+    }
+
+    .token-avatar img {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      border: 2px solid var(--bg3);
+    }
+
+    .status-dot.active  { background: var(--green); }
+    .status-dot.invalid { background: var(--red); }
+    .status-dot.unknown { background: var(--t3); }
+
+    /* Name block */
+    .token-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .token-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--t1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    .token-tag {
+      font-size: 12px;
+      color: var(--t3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3;
+    }
+
+    /* Info grid — id / email / username */
+    .card-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .info-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .info-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--brand);
+      opacity: 0.75;
+    }
+
+    .info-value {
+      font-size: 11.5px;
+      color: var(--t2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    /* Bottom action row */
+    .card-actions {
+      display: flex;
+      gap: 6px;
+      padding-top: 2px;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+    }
+
+    .card-actions .btn-icon-only {
+      flex: none;
+      width: 32px;
+      padding: 7px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .badge-active  { background: rgba(35,165,90,0.18);  color: var(--green); }
+    .badge-invalid { background: rgba(242,63,66,0.15);  color: var(--red); }
+    .badge-unknown { background: rgba(255,255,255,0.08); color: var(--t3); }
+
+    /* ═══════════════════════════════
+       SEARCH BAR
+    ═══════════════════════════════ */
+    .search-bar {
+      position: relative;
+    }
+
+    .search-bar input {
+      padding-left: 32px;
+      width: 100%;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--t3);
+      pointer-events: none;
+    }
+
+    .search-icon svg { width: 13px; height: 13px; display: block; }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--t3);
+      cursor: pointer;
+      padding: 2px;
+      display: none;
+      border-radius: 3px;
+    }
+
+    .search-clear.visible { display: flex; }
+    .search-clear svg { width: 11px; height: 11px; }
+
+    .search-clear:hover { color: var(--t2); background: var(--border); }
+
+    /* ═══════════════════════════════
+       STATS ROW
+    ═══════════════════════════════ */
+    .stats-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--t1);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--t3);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-top: 3px;
+    }
+
+    /* ═══════════════════════════════
+       EMPTY STATE
+    ═══════════════════════════════ */
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--t3);
+    }
+
+    .empty-state svg { width: 36px; height: 36px; opacity: 0.35; margin-bottom: 10px; }
+    .empty-state h3 { font-size: 13px; color: var(--t2); margin-bottom: 5px; }
+    .empty-state p  { font-size: 12px; }
+
+    /* ═══════════════════════════════
+       TOKEN HEADER ROW
+    ═══════════════════════════════ */
+    .token-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .token-count-badge {
+      font-size: 11px;
+      color: var(--t3);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+    }
+
+    /* ═══════════════════════════════
+       SETTINGS TOGGLE
+    ═══════════════════════════════ */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+
+    .setting-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .setting-label span:first-child { font-size: 12.5px; font-weight: 500; color: var(--t1); }
+    .setting-label span:last-child  { font-size: 11px; color: var(--t3); }
+
+    /* Toggle switch */
+    .toggle {
+      position: relative;
+      width: 36px; height: 20px;
+      flex-shrink: 0;
+    }
+
+    .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.12);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      left: 2px; top: 2px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: white;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .toggle input:checked + .toggle-track { background: var(--brand); }
+    .toggle input:checked + .toggle-track::after { transform: translateX(16px); }
+
+    /* ═══════════════════════════════
+       CLOUD SYNC SECTION
+    ═══════════════════════════════ */
+    .sync-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--brand-dim);
+      border: 1px solid rgba(88,101,242,0.3);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      color: var(--brand);
+      margin-bottom: 10px;
+    }
+
+    .sync-info svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+    .sync-last {
+      font-size: 11px;
+      color: var(--t3);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* ═══════════════════════════════
+       MODAL
+    ═══════════════════════════════ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(3px);
+    }
+
+    .modal-overlay.hidden { display: none; }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 20px;
+      width: 260px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal p {
+      font-size: 12px;
+      color: var(--t2);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* ═══════════════════════════════
+       SEARCH HIGHLIGHT
+    ═══════════════════════════════ */
+    .hl { background: rgba(240,178,50,0.25); color: var(--yellow); border-radius: 2px; padding: 0 1px; }
+
+    /* ═══════════════════════════════
+       THEME SWITCHER
+    ═══════════════════════════════ */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .theme-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .theme-btn:hover { border-color: var(--border2); transform: translateY(-1px); }
+    .theme-btn.active { border-color: var(--brand); }
+
+    .theme-swatch {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    .theme-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--t2);
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════
+       SEARCH/HIGHLIGHT HIDDEN
+    ═══════════════════════════════ */
+    .search-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
+        <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057.101 18.08.112 18.1.13 18.11a19.9 19.9 0 0 0 5.993 3.03.077.077 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+      </svg>
+    </div>
+    <span class="logo-text">Discord</span>
+    <span class="logo-badge">TOKENS</span>
+  </div>
+</div>
+
+<!-- ═══ STATUS ═══ -->
+<div class="status-wrap">
+  <div id="status" class="status hidden"></div>
+</div>
+
+<!-- ═══ INTERNAL TAB NAV ═══ -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="tokens">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+    </svg>
+    Tokens
+  </button>
+  <button class="tab-btn" data-tab="manage">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    Quản lý
+  </button>
+  <button class="tab-btn" data-tab="sync">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="1 4 1 10 7 10"/>
+      <polyline points="23 20 23 14 17 14"/>
+      <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4-4.64 4.36A9 9 0 0 1 3.51 15"/>
+    </svg>
+    Cloud
+  </button>
+  <button class="tab-btn" data-tab="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+    Cài đặt
+  </button>
+</div>
+
+<!-- ═══ TAB CONTENT ═══ -->
+<div class="tab-content">
+
+  <!-- ── TOKENS TAB ── -->
+  <div id="tokens" class="tab-panel active">
+    <!-- Add token -->
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Thêm Token
+      </div>
+      <div class="input-row" style="margin-bottom:7px">
+        <input type="text" id="tokenInput" placeholder="Nhập Discord token...">
+        <button class="btn btn-brand" id="addTokenBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Thêm
+        </button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-sm" id="getTokenBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Lấy từ Discord
+        </button>
+        <button class="btn btn-ghost btn-sm" id="checkTokenBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Kiểm tra
+        </button>
+      </div>
+    </div>
+
+    <!-- Token list -->
+    <div class="section" style="flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column;">
+      <div class="token-header">
+        <div class="section-title" style="margin-bottom:0">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+          </svg>
+          Danh sách
+        </div>
+        <span class="token-count-badge">Tổng: <span id="tokenCount">0</span></span>
+      </div>
+      <div class="search-bar" style="margin-bottom:8px">
+        <span class="search-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+        <input type="text" id="searchInput" placeholder="Tìm username, email, ID...">
+        <button class="search-clear" id="clearSearch">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="tokenList" class="token-list">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/>
+          </svg>
+          <h3>Chưa có token nào</h3>
+          <p>Thêm hoặc lấy token Discord để bắt đầu</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MANAGE TAB ── -->
+  <div id="manage" class="tab-panel">
+
+    <!-- Login controls -->
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Đăng nhập
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-brand" id="loginBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+          Đăng nhập
+        </button>
+        <button class="btn btn-ghost" id="rotateBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Auto Rotate
+        </button>
+        <button class="btn btn-danger btn-sm" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Tổng</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statActive" style="color:var(--green)">0</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statInvalid" style="color:var(--red)">0</div>
+        <div class="stat-label">Lỗi</div>
+      </div>
+    </div>
+
+    <!-- Bulk actions -->
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Hành động hàng loạt
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-sm" id="refreshAllBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Làm mới tất cả
+        </button>
+        <button class="btn btn-danger btn-sm" id="deleteAllBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Xóa tất cả
+        </button>
+      </div>
+    </div>
+
+    <!-- Import / Export -->
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Xuất / Nhập
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost btn-sm" id="exportBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Xuất JSON
+        </button>
+        <button class="btn btn-ghost btn-sm" id="importBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Nhập file
+        </button>
+        <input type="file" id="importFile" accept=".json,.txt" style="display:none">
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CLOUD SYNC TAB ── -->
+  <div id="sync" class="tab-panel">
+
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        User ID (dùng chung với 2FA)
+      </div>
+      <div class="input-row" style="margin-bottom:8px">
+        <input type="text" id="syncUserId" placeholder="User ID — dùng giống với 2FA Cloud Sync">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        Mã hóa (tuỳ chọn)
+      </div>
+      <div class="input-row" style="margin-bottom:4px">
+        <input type="password" id="syncPin" placeholder="PIN mã hóa AES-256 (để trống = không mã hóa)">
+      </div>
+      <p style="font-size:10.5px;color:var(--t3);margin-bottom:10px">Dùng cùng PIN với 2FA để dễ nhớ — dữ liệu vẫn lưu riêng</p>
+      <div class="btn-row">
+        <button class="btn btn-brand" id="syncBackupBtn" style="flex:1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Backup lên Cloud
+        </button>
+        <button class="btn btn-ghost" id="syncRestoreBtn" style="flex:1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Restore từ Cloud
+        </button>
+      </div>
+      <div id="syncLastTime" class="sync-last"></div>
+    </div>
+
+    <!-- PIN prompt modal for restore -->
+    <div class="modal-overlay hidden" id="pinModal">
+      <div class="modal">
+        <h3>🔐 Nhập PIN giải mã</h3>
+        <p>Dữ liệu Cloud được mã hóa. Nhập PIN để giải mã.</p>
+        <div class="input-row" style="margin-bottom:12px">
+          <input type="password" id="pinModalInput" placeholder="Nhập PIN..." autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost btn-sm" id="pinModalCancel">Hủy</button>
+          <button class="btn btn-brand btn-sm" id="pinModalOk">Xác nhận</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SETTINGS TAB ── -->
+  <div id="settings" class="tab-panel">
+
+    <!-- Theme picker -->
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M18.66 5.34l1.41-1.41"/></svg>
+        Giao diện / Theme
+      </div>
+      <div class="theme-grid">
+        <button class="theme-btn active" data-theme-pick="dark">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#0e0f14 50%,#5865f2 50%)">🌙</div>
+          <span class="theme-label">Dark</span>
+        </button>
+        <button class="theme-btn" data-theme-pick="light">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#f2f3f5 50%,#5865f2 50%)">☀️</div>
+          <span class="theme-label">Light</span>
+        </button>
+        <button class="theme-btn" data-theme-pick="midnight">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#040507 50%,#7289da 50%)">🌌</div>
+          <span class="theme-label">Midnight</span>
+        </button>
+        <button class="theme-btn" data-theme-pick="purple">
+          <div class="theme-swatch" style="background:linear-gradient(135deg,#0f0a18 50%,#9b59b6 50%)">💜</div>
+          <span class="theme-label">Purple</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Tự động hóa
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span>Auto Rotate</span>
+          <span>Tự động chuyển token khi bị logout</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="autoRotate">
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div class="setting-label">
+          <span>Thông báo</span>
+          <span>Hiện notification khi có sự kiện</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="showNotifications" checked>
+          <div class="toggle-track"></div>
+        </label>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="12" height="12"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Thông tin
+      </div>
+      <div style="font-size:12px; color:var(--t2); line-height:1.8">
+        <div><span style="color:var(--t3)">Version:</span> 3.0</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ CONFIRM MODAL ═══ -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal">
+    <h3>⚠️ Xác nhận</h3>
+    <p id="confirmMessage">Bạn có chắc không?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" id="confirmCancel">Hủy</button>
+      <button class="btn btn-danger btn-sm" id="confirmOk">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<script src="crypto-engine.js"></script>
+<script src="cloud.js"></script>
+<script src="discord-cloud.js"></script>
+<script src="discord-popup.js"></script>
+</body>
+</html>

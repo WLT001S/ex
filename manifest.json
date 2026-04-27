@@ -1,0 +1,160 @@
+{
+  "manifest_version": 3,
+  "name": "DevToolkit Pro",
+  "version": "4.0.0",
+  "description": "TikTok + Douyin + SoundCloud + 2FA + Discord + QR + Notes + Social Downloader (FB/IG/YT/Threads/X) — 12 in 1",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "downloads",
+    "scripting",
+    "notifications",
+    "clipboardRead",
+    "clipboardWrite",
+    "webRequest",
+    "tabs",
+    "cookies",
+    "contextMenus",
+    "webNavigation",
+    "downloads.shelf"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://*.tiktok.com/*",
+    "https://api.tikwm.com/*",
+    "https://www.tikwm.com/*",
+    "https://tikwm.com/*",
+    "https://lovetik.com/*",
+    "https://ssstik.io/*",
+    "https://v.douyin.com/*",
+    "https://www.douyin.com/*",
+    "https://soundcloud.com/*",
+    "https://api-v2.soundcloud.com/*",
+    "https://*.sndcdn.com/*",
+    "https://*.soundcloud.com/*",
+    "https://firestore.googleapis.com/*",
+    "https://*.firebaseio.com/*",
+    "https://favicon.im/*",
+    "*://discord.com/*",
+    "*://*.discord.com/*",
+    "https://discord.com/api/*",
+    "https://api.vietqr.io/*",
+    "https://api.qrserver.com/*",
+    "https://douyin-api-new.p.rapidapi.com/*",
+    "https://*.rapidapi.com/*",
+    "https://*.iesdouyin.com/*",
+    "https://snap-video3.p.rapidapi.com/*",
+    "https://instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com/*",
+    "https://api.fxtwitter.com/*",
+    "https://api.vxtwitter.com/*",
+    "https://api.fixupx.com/*",
+    "https://catbox.moe/*",
+    "https://litterbox.catbox.moe/*",
+    "https://*.twitter.com/*",
+    "https://*.x.com/*",
+    "https://video.twimg.com/*",
+    "https://pbs.twimg.com/*",
+    "https://ton.twimg.com/*",
+    "https://*.zalo.me/*",
+    "https://chat.zalo.me/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "DevToolkit Pro",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "mute-content.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.tiktok.com/*"
+      ],
+      "js": [
+        "tiksave-content.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://soundcloud.com/*"
+      ],
+      "js": [
+        "sc-content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "*://discord.com/*",
+        "*://*.discord.com/*"
+      ],
+      "js": [
+        "discord-content.js"
+      ],
+      "run_at": "document_end"
+    },
+    {
+      "matches": [
+        "https://*.zalo.me/*",
+        "https://chat.zalo.me/*"
+      ],
+      "js": [
+        "zalo-reaction.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/*",
+        "downloader.html",
+        "downloader.js",
+        "tiktok-bulk.html",
+        "tiktok-bulk.js",
+        "jszip.min.js",
+        "credits.html",
+        "qr-popup.html",
+        "notes-popup.html",
+        "notes-cloud.js",
+        "qr-popup.js",
+        "notes-popup.js",
+        "douyin-popup.html",
+        "douyin-popup.js",
+        "social-popup.html",
+        "social-popup.js",
+        "rapidapi-config.js",
+        "twitter-downloader.html",
+        "twitter-downloader.js",
+        "utility-sort.html",
+        "utility-sort.js",
+        "utility-popup.html",
+        "utility-popup.js",
+        "zalo-reaction-inject.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

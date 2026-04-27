@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiện Ích</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+:root {
+  --brand: #ff6b6b; --brand-hover: #ff5252; --brand-dim: rgba(255,107,107,.15);
+  --bg: #07080f; --bg2: #0d0e1a; --bg3: #131526; --bg4: #191c2e;
+  --bd: rgba(255,255,255,.07); --bd2: rgba(255,255,255,.12);
+  --tx: #e8eaf6; --tx2: rgba(232,234,246,.6); --tx3: rgba(232,234,246,.3);
+  --green: #23d18b; --red: #ff5f5f; --yellow: #ffcc44;
+  --r: 10px; --r2: 7px;
+  --ac: #ff6b6b; --ac-glow: rgba(255,107,107,.22); --ac-dim: rgba(255,107,107,.12);
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 2px; }
+html, body { background: var(--bg); color: var(--tx); font-family: 'Space Grotesk', system-ui, sans-serif; }
+body { display: flex; flex-direction: column; height: 100%; }
+
+/* ── Header ── */
+.hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #0d0e1c, #07080f);
+  border-bottom: 1px solid var(--bd);
+  flex-shrink: 0;
+}
+.hdr-icon {
+  width: 30px; height: 30px;
+  background: var(--ac-dim); border: 1px solid rgba(255,107,107,.35);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 14px var(--ac-glow);
+}
+.hdr-icon svg { width: 16px; height: 16px; }
+.hdr-info { flex: 1; }
+.hdr-title { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+.hdr-sub { font-size: 9px; color: var(--tx3); margin-top: 1px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* ── Tool Grid ── */
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.tool-card {
+  min-height: 100px;
+  border-radius: 12px;
+  background: var(--bg3);
+  border: 1px solid var(--bd);
+  color: var(--tx);
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 14px 10px;
+  cursor: pointer;
+  transition: all .18s;
+  gap: 10px;
+  letter-spacing: .01em;
+  position: relative;
+  overflow: hidden;
+}
+.tool-card:hover {
+  background: var(--bg4);
+  border-color: var(--ac);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+}
+.tool-card:active { transform: scale(.97); }
+.tool-card.disabled {
+  opacity: .5; cursor: default; pointer-events: none;
+}
+
+.tc-icon {
+  width: 44px; height: 44px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.09);
+  transition: all .18s;
+  flex-shrink: 0;
+}
+.tool-card:hover .tc-icon { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.16); }
+
+/* icon colours */
+.tc-icon.red    { background: rgba(255,95,95,.13);  border-color: rgba(255,95,95,.25); }
+.tc-icon.red    svg { color: #ff6b6b; }
+.tc-icon.teal   { background: rgba(0,212,170,.12);  border-color: rgba(0,212,170,.25); }
+.tc-icon.teal   svg { color: #00d4aa; }
+.tc-icon.purple { background: rgba(162,130,255,.12);border-color: rgba(162,130,255,.25); }
+.tc-icon.purple svg { color: #a282ff; }
+.tc-icon.orange { background: rgba(255,153,68,.12); border-color: rgba(255,153,68,.25); }
+.tc-icon.orange svg { color: #ff9944; }
+
+.tc-icon svg { width: 22px; height: 22px; }
+
+.tc-label { font-size: 11px; font-weight: 700; color: var(--tx); line-height: 1.3; }
+.tc-sub   { font-size: 10px; color: var(--tx3); font-weight: 500; line-height: 1.3; margin-top: 2px; }
+
+.tc-badge {
+  position: absolute; top: 8px; right: 8px;
+  font-size: 8px; font-weight: 800; padding: 2px 6px;
+  border-radius: 4px; letter-spacing: .04em; text-transform: uppercase;
+  background: rgba(255,204,68,.12); color: var(--yellow); border: 1px solid rgba(255,204,68,.3);
+}
+
+/* Sort active indicator */
+.tc-active-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(35,209,139,.6);
+  display: none;
+}
+#sortCard.sort-on .tc-active-dot { display: block; }
+#sortCard.sort-on .tc-icon { background: rgba(35,209,139,.15); border-color: rgba(35,209,139,.3); }
+#sortCard.sort-on .tc-icon svg { color: #23d18b; }
+#sortCard.sort-on .tc-sub { color: var(--green); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+    </svg>
+  </div>
+  <div class="hdr-info">
+    <div class="hdr-title">Tiện Ích</div>
+    <div class="hdr-sub">Công cụ · Tích hợp</div>
+  </div>
+</div>
+
+<div class="tool-grid">
+
+  <!-- Mute -->
+  <div class="tool-card" id="muteCard">
+    <div class="tc-icon red">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tc-label">Tắt Tiếng</div>
+      <div class="tc-sub">Trang Web</div>
+    </div>
+  </div>
+
+  <!-- Zalo -->
+  <div class="tool-card" id="zaloCard">
+    <div class="tc-icon teal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tc-label">Zalo Custom</div>
+      <div class="tc-sub">Reactions</div>
+    </div>
+  </div>
+
+  <!-- Download Sort -->
+  <div class="tool-card" id="sortCard">
+    <div class="tc-icon teal" id="sortIconWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tc-active-dot"></div>
+      <div class="tc-label">Phân Loại File</div>
+      <div class="tc-sub" id="sortStatus">Đang tắt</div>
+    </div>
+  </div>
+
+  <!-- Placeholder 2 -->
+  <div class="tool-card disabled">
+    <div class="tc-icon orange">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="tc-label">Cài Đặt</div>
+      <div class="tc-sub">Sắp ra mắt</div>
+    </div>
+    <span class="tc-badge">Soon</span>
+  </div>
+
+</div>
+
+<script src="utility-popup.js"></script>
+</body>
+</html>

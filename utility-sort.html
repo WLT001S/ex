@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phân Loại Tải Xuống</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+:root {
+  --bg: #07080f; --bg2: #0d0e1a; --bg3: #131526; --bg4: #191c2e;
+  --bd: rgba(255,255,255,.07); --bd2: rgba(255,255,255,.12);
+  --tx: #e8eaf6; --tx2: rgba(232,234,246,.6); --tx3: rgba(232,234,246,.3);
+  --green: #23d18b; --red: #ff5f5f; --yellow: #ffcc44;
+  --ac: #ff6b6b; --ac-glow: rgba(255,107,107,.22); --ac-dim: rgba(255,107,107,.12);
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-thumb { background: var(--bd2); border-radius: 2px; }
+html, body { background: var(--bg); color: var(--tx); font-family: 'Space Grotesk', system-ui, sans-serif; }
+body { display: flex; flex-direction: column; height: 100%; }
+
+/* Header */
+.hdr {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #0d0e1c, #07080f);
+  border-bottom: 1px solid var(--bd); flex-shrink: 0;
+}
+.hdr-back {
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: 7px; cursor: pointer;
+  background: rgba(255,255,255,.06); border: 1px solid var(--bd); transition: background .15s;
+}
+.hdr-back:hover { background: rgba(255,255,255,.1); }
+.hdr-back svg { width: 14px; height: 14px; }
+.hdr-icon {
+  width: 30px; height: 30px;
+  background: rgba(35,209,139,.12); border: 1px solid rgba(35,209,139,.3);
+  border-radius: 8px; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 14px rgba(35,209,139,.2);
+}
+.hdr-icon svg { width: 16px; height: 16px; color: #23d18b; }
+.hdr-info { flex: 1; }
+.hdr-title { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+.hdr-sub { font-size: 9px; color: var(--tx3); margin-top: 1px; letter-spacing: .04em; text-transform: uppercase; }
+
+/* Content */
+.content { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Master toggle card */
+.master-card {
+  background: var(--bg3); border: 1px solid var(--bd);
+  border-radius: 12px; padding: 14px;
+  display: flex; align-items: center; gap: 12px; transition: border-color .2s, background .2s;
+}
+.master-card.active { border-color: rgba(35,209,139,.35); background: rgba(35,209,139,.05); }
+.master-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  background: rgba(35,209,139,.12); border: 1px solid rgba(35,209,139,.25);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+}
+.master-icon svg { width: 20px; height: 20px; color: #23d18b; }
+.master-text { flex: 1; }
+.master-label { font-size: 13px; font-weight: 700; }
+.master-desc { font-size: 10px; color: var(--tx3); margin-top: 2px; }
+
+/* Toggle */
+.toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; cursor: pointer; }
+.toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: rgba(255,255,255,.1); border: 1px solid var(--bd2);
+  border-radius: 99px; transition: all .22s;
+}
+.toggle input:checked + .toggle-track { background: #23d18b; border-color: #23d18b; }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 15px; height: 15px; background: #fff; border-radius: 50%;
+  transition: transform .22s; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+.toggle input:checked ~ .toggle-thumb { transform: translateX(17px); }
+
+/* Status bar */
+.status-bar {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(35,209,139,.08); border: 1px solid rgba(35,209,139,.2);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 10px; color: #23d18b;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.status-bar.show { opacity: 1; pointer-events: auto; }
+.status-dot { width: 6px; height: 6px; background: #23d18b; border-radius: 50%; flex-shrink: 0; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* Section */
+.sec-title {
+  font-size: 10px; font-weight: 700; color: var(--tx3);
+  text-transform: uppercase; letter-spacing: .06em; padding: 0 2px;
+}
+
+/* Folder list */
+.folder-list { display: flex; flex-direction: column; gap: 7px; }
+
+.folder-row {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg3); border: 1px solid var(--bd);
+  border-radius: 10px; padding: 9px 10px 9px 12px;
+  opacity: .4; transition: opacity .2s, border-color .2s;
+}
+.folder-row.enabled { opacity: 1; }
+
+.folder-color { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.folder-icon { width: 30px; height: 30px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.folder-icon svg { width: 17px; height: 17px; }
+
+.folder-info { flex: 1; min-width: 0; }
+.folder-name { font-size: 12px; font-weight: 700; }
+.folder-exts { font-size: 9px; color: var(--tx3); margin-top: 2px; font-family: monospace; line-height: 1.4; }
+
+/* Open folder button */
+.open-btn {
+  flex-shrink: 0;
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,.05); border: 1px solid var(--bd2);
+  border-radius: 7px; padding: 5px 9px;
+  font-size: 10px; font-weight: 600; color: var(--tx2);
+  cursor: pointer; transition: all .16s;
+  white-space: nowrap;
+}
+.open-btn svg { width: 12px; height: 12px; flex-shrink: 0; }
+.open-btn:hover {
+  background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2);
+  color: var(--tx);
+}
+.open-btn:active { transform: scale(.95); }
+.open-btn.flash {
+  background: rgba(35,209,139,.15); border-color: rgba(35,209,139,.4);
+  color: #23d18b;
+}
+
+/* Disabled state of button when sort is off */
+.folder-row:not(.enabled) .open-btn {
+  pointer-events: none; opacity: .4;
+}
+
+/* Off hint */
+.off-hint {
+  text-align: center; color: var(--tx3);
+  font-size: 10px; padding: 4px 0; display: none;
+}
+body.sort-off .off-hint { display: block; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%) translateY(40px);
+  background: var(--bg4); border: 1px solid var(--bd2);
+  border-radius: 8px; padding: 7px 14px;
+  font-size: 10px; font-weight: 600; color: var(--tx2);
+  opacity: 0; transition: all .22s; white-space: nowrap; pointer-events: none;
+  z-index: 99;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-back" id="backBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+  </div>
+  <div class="hdr-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 6h18M3 12h18M3 18h18"/>
+    </svg>
+  </div>
+  <div class="hdr-info">
+    <div class="hdr-title">Phân Loại Tải Xuống</div>
+    <div class="hdr-sub">Tự động sắp xếp file</div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- Master toggle -->
+  <div class="master-card" id="masterCard">
+    <div class="master-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </svg>
+    </div>
+    <div class="master-text">
+      <div class="master-label">Phân Loại Tự Động</div>
+      <div class="master-desc">File tải xuống được sắp xếp vào thư mục</div>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="masterToggle">
+      <div class="toggle-track"></div>
+      <div class="toggle-thumb"></div>
+    </label>
+  </div>
+
+  <!-- Status bar -->
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot"></div>
+    <span>Đang phân loại file tải xuống...</span>
+  </div>
+
+  <!-- Folder list -->
+  <div class="sec-title">Thư mục phân loại</div>
+
+  <div class="folder-list" id="folderList">
+
+    <div class="folder-row" data-cat="image" data-folder="Ảnh">
+      <div class="folder-color" style="background:#a78bfa"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">🖼 Ảnh</div>
+        <div class="folder-exts">.jpg .png .gif .webp .svg .avif</div>
+      </div>
+      <button class="open-btn" data-folder="Ảnh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="video" data-folder="Video">
+      <div class="folder-color" style="background:#f87171"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">🎬 Video</div>
+        <div class="folder-exts">.mp4 .mkv .avi .mov .webm .flv</div>
+      </div>
+      <button class="open-btn" data-folder="Video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="audio" data-folder="Âm Nhạc">
+      <div class="folder-color" style="background:#fb923c"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">🎵 Âm Nhạc</div>
+        <div class="folder-exts">.mp3 .wav .flac .aac .ogg .m4a</div>
+      </div>
+      <button class="open-btn" data-folder="Âm Nhạc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="doc" data-folder="Tài Liệu">
+      <div class="folder-color" style="background:#60a5fa"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">📄 Tài Liệu</div>
+        <div class="folder-exts">.pdf .doc .xlsx .pptx .txt .csv</div>
+      </div>
+      <button class="open-btn" data-folder="Tài Liệu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="archive" data-folder="Nén">
+      <div class="folder-color" style="background:#fbbf24"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">📦 Nén</div>
+        <div class="folder-exts">.zip .rar .7z .tar .gz .iso</div>
+      </div>
+      <button class="open-btn" data-folder="Nén">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="app" data-folder="Phần Mềm">
+      <div class="folder-color" style="background:#34d399"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">💻 Phần Mềm</div>
+        <div class="folder-exts">.exe .msi .dmg .apk .deb .pkg</div>
+      </div>
+      <button class="open-btn" data-folder="Phần Mềm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+    <div class="folder-row" data-cat="other" data-folder="Khác">
+      <div class="folder-color" style="background:#94a3b8"></div>
+      <div class="folder-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg></div>
+      <div class="folder-info">
+        <div class="folder-name">📁 Khác</div>
+        <div class="folder-exts">Tất cả định dạng còn lại</div>
+      </div>
+      <button class="open-btn" data-folder="Khác">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Mở
+      </button>
+    </div>
+
+  </div>
+
+  <div class="off-hint">Bật phân loại để kích hoạt tự động sắp xếp</div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="utility-sort.js"></script>
+</body>
+</html>
